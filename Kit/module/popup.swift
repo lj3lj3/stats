@@ -89,6 +89,25 @@ open class PopupWrapper: NSStackView, Popup_p {
         Store.shared.set(key: "\(self.title)_popup_keyboardShortcut", value: binding)
     }
     
+    public func resizeToFitContent() {
+        let translatesAutoresizingMask = self.translatesAutoresizingMaskIntoConstraints
+        self.translatesAutoresizingMaskIntoConstraints = false
+        let h = self.fittingSize.height
+        let resized = self.frame.size.height != h
+        if resized {
+            self.setFrameSize(NSSize(width: self.frame.width, height: h))
+        }
+        self.translatesAutoresizingMaskIntoConstraints = translatesAutoresizingMask
+        if resized {
+            self.sizeCallback?(self.frame.size)
+        }
+    }
+    
+    public func addSection(_ view: NSView, at index: Int? = nil) {
+        self.insertArrangedSubview(view, at: index ?? self.arrangedSubviews.count)
+        view.widthAnchor.constraint(equalTo: self.widthAnchor).isActive = true
+    }
+    
     public func apply<T>(_ value: T, to cache: PopupCache<T>, render: @escaping (T) -> Void) {
         DispatchQueue.main.async {
             if !self.contentLoaded {
@@ -106,7 +125,11 @@ open class PopupWrapper: NSStackView, Popup_p {
 
 public class PopupWindow: NSPanel, NSWindowDelegate {
     private let viewController: PopupViewController
-    internal var locked: Bool = false
+    internal var locked: Bool = false {
+        didSet {
+            self.viewController.setCloseButton(self.locked)
+        }
+    }
     internal var openedBy: widget_t? = nil
     
     public init(title: String, module: ModuleType, view: Popup_p?, visibilityCallback: @escaping (_ state: Bool) -> Void) {
@@ -126,7 +149,9 @@ public class PopupWindow: NSPanel, NSWindowDelegate {
         )
         
         self.viewController.visibilityCallback = { [weak self] state in
-            self?.locked = false
+            if !state {
+                self?.locked = false
+            }
             visibilityCallback(state)
         }
         
@@ -143,17 +168,24 @@ public class PopupWindow: NSPanel, NSWindowDelegate {
         self.delegate = self
     }
     
+    public func show(at origin: NSPoint) {
+        self.setFrameOrigin(origin)
+        self.locked = false
+        self.orderFrontRegardless()
+        self.makeKey()
+    }
+    
     public func windowWillMove(_ notification: Notification) {
-        self.viewController.setCloseButton(true)
         self.locked = true
     }
     
     public func windowDidResignKey(_ notification: Notification) {
-        if self.locked {
-            return
-        }
+        self.dismissIfUnlocked()
+    }
+    
+    public func dismissIfUnlocked() {
+        guard !self.locked else { return }
         
-        self.viewController.setCloseButton(false)
         self.setIsVisible(false)
     }
 }
@@ -331,7 +363,6 @@ internal class PopupView: NSView {
         }
     }
     internal func disappear() {
-        self.header.setCloseButton(false)
         self.view?.disappear()
         (self.view as? PopupWrapper)?.releaseContent()
     }
@@ -387,6 +418,7 @@ internal class PopupView: NSView {
 internal class HeaderView: NSStackView {
     private var titleView: NSTextField? = nil
     private var activityButton: NSButton?
+    private var dragStart: NSEvent?
     
     private var title: String = ""
     private var isCloseAction: Bool = false
@@ -460,6 +492,31 @@ internal class HeaderView: NSStackView {
         fatalError("init(coder:) has not been implemented")
     }
     
+    override var mouseDownCanMoveWindow: Bool { false }
+    
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        let view = super.hitTest(point)
+        if let title = self.titleView, view === title {
+            return self
+        }
+        return view
+    }
+    
+    override func mouseDown(with event: NSEvent) {
+        self.dragStart = event
+    }
+    
+    override func mouseDragged(with event: NSEvent) {
+        guard let start = self.dragStart, let popup = self.window as? PopupWindow else { return }
+        self.dragStart = nil
+        popup.locked = true
+        popup.performDrag(with: start)
+    }
+    
+    override func mouseUp(with event: NSEvent) {
+        self.dragStart = nil
+    }
+    
     fileprivate func setTitle(_ newTitle: String) {
         self.title = newTitle
         self.titleView?.stringValue = localizedString(newTitle)
@@ -497,28 +554,29 @@ internal class HeaderView: NSStackView {
         if let tab = self.module.activityMonitorTab {
             UserDefaults(suiteName: "com.apple.ActivityMonitor")?.set(tab, forKey: "SelectedTab")
         }
+        (self.window as? PopupWindow)?.dismissIfUnlocked()
         NSWorkspace.shared.open([], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
     }
     
     @objc func openCalendar() {
         guard let app = self.calendar else { return }
+        (self.window as? PopupWindow)?.dismissIfUnlocked()
         NSWorkspace.shared.open([], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
     }
     
     @objc func openSystemStats() {
         guard let url = URL(string: "https://app.system-stats.com") else { return }
-        self.closePopup()
+        (self.window as? PopupWindow)?.dismissIfUnlocked()
         NSWorkspace.shared.open(url)
     }
     
     @objc func openSettings() {
+        (self.window as? PopupWindow)?.dismissIfUnlocked()
         NotificationCenter.default.post(name: .toggleSettings, object: nil, userInfo: ["module": self.title])
     }
     
     @objc private func closePopup() {
         self.window?.setIsVisible(false)
-        self.setCloseButton(false)
-        return
     }
     
     fileprivate func setCloseButton(_ state: Bool) {

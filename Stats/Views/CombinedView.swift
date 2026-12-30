@@ -74,9 +74,9 @@ internal class CombinedView: NSObject, NSGestureRecognizerDelegate {
             return self.handleAlternateClick(event)
         }
         
-        NotificationCenter.default.addObserver(self, selector: #selector(listenForStateChange), name: .toggleOneView, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(listenForStateChange), name: .pause, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(listenForModuleRearrrange), name: .moduleRearrange, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.listenForStateChange), name: .toggleOneView, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.listenForStateChange), name: .pause, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.listenForModuleRearrrange), name: .moduleRearrange, object: nil)
     }
     
     deinit {
@@ -179,9 +179,6 @@ internal class CombinedView: NSObject, NSGestureRecognizerDelegate {
         self.menuBarItem?.button?.setAccessibilityLabel(self.summary.toolTip)
     }
     
-    // call when popup appear/disappear
-    private func visibilityCallback(_ state: Bool) {}
-    
     @objc private func handleClick() {
         if CombinedModulesWidget.current != .widgets || self.combinedModulesPopup {
             self.togglePopup()
@@ -238,11 +235,13 @@ internal class CombinedView: NSObject, NSGestureRecognizerDelegate {
         guard let item = self.menuBarItem, let window = item.button?.window else { return }
         
         if self.popup == nil {
-            self.popup = PopupWindow(title: "Combined modules", module: .combined, view: Popup()) { _ in }
+            self.popup = PopupWindow(title: "Combined modules", module: .combined, view: Popup()) { state in
+                modules.filter({ $0.portal != nil }).forEach { $0.portalVisible = state }
+            }
         }
         guard let popup = self.popup else { return }
         
-        if popup.occlusionState.rawValue == 8192 {
+        if !popup.occlusionState.contains(.visible) {
             popup.contentView?.invalidateIntrinsicContentSize()
             
             let windowCenter = popup.contentView!.intrinsicContentSize.width / 2
@@ -259,9 +258,7 @@ internal class CombinedView: NSObject, NSGestureRecognizerDelegate {
                 }
             }
             
-            popup.setFrameOrigin(NSPoint(x: x, y: y))
-            popup.orderFrontRegardless()
-            popup.makeKey()
+            popup.show(at: NSPoint(x: x, y: y))
         } else {
             popup.setIsVisible(false)
         }
@@ -454,7 +451,7 @@ private class Popup: NSStackView, Popup_p {
         
         self.reinit()
         
-        NotificationCenter.default.addObserver(self, selector: #selector(reinit), name: .toggleModule, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.reinit), name: .toggleModule, object: nil)
     }
     
     required init?(coder: NSCoder) {

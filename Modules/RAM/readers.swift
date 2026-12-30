@@ -133,38 +133,14 @@ public class ProcessReader: Reader<[TopProcess]> {
             return
         }
         
-        let task = Process()
-        task.executableURL = URL(fileURLWithPath: "/usr/bin/top")
+        let arguments: [String]
         if self.combinedProcesses {
-            task.arguments = ["-l", "1", "-o", "mem", "-stats", "pid,command,mem"]
+            arguments = ["-l", "1", "-o", "mem", "-stats", "pid,command,mem"]
         } else {
-            task.arguments = ["-l", "1", "-o", "mem", "-n", "\(self.numberOfProcesses)", "-stats", "pid,command,mem"]
+            arguments = ["-l", "1", "-o", "mem", "-n", "\(self.numberOfProcesses)", "-stats", "pid,command,mem"]
         }
         
-        let outputPipe = Pipe()
-        let errorPipe = Pipe()
-        
-        defer {
-            outputPipe.fileHandleForReading.closeFile()
-            errorPipe.fileHandleForReading.closeFile()
-        }
-        
-        task.standardOutput = outputPipe
-        task.standardError = errorPipe
-        
-        do {
-            try task.run()
-        } catch let err {
-            error("top(): \(err.localizedDescription)", log: self.log)
-            return
-        }
-        
-        let outputData = outputPipe.fileHandleForReading.readDataToEndOfFile()
-        let errorData = errorPipe.fileHandleForReading.readDataToEndOfFile()
-        // swiftlint:disable:next optional_data_string_conversion
-        let output = String(decoding: outputData, as: UTF8.self)
-        _ = String(data: errorData, encoding: .utf8)
-        guard !output.isEmpty else { return }
+        guard let output = processList(path: "/usr/bin/top", arguments: arguments) else { return }
         
         var processes: [TopProcess] = []
         output.enumerateLines { (line, _) in
@@ -237,20 +213,19 @@ public class ProcessReader: Reader<[TopProcess]> {
         var command = arr.joined(separator: " ")
             .replacingOccurrences(of: pidString, with: "")
             .trimmingCharacters(in: .whitespaces)
-        
+            
         if let regex = try? NSRegularExpression(pattern: " (\\+|\\-)*$", options: .caseInsensitive) {
             command = regex.stringByReplacingMatches(in: command, options: [], range: NSRange(location: 0, length: command.count), withTemplate: "")
         }
         
         let pid = Int(pidString.filter("01234567890.".contains)) ?? 0
         var usage = Double(usageString.filter("01234567890.".contains)) ?? 0
-        if usageString.last == "G" {
-            usage *= 1024 // apply gigabyte multiplier
-        } else if usageString.last == "K" {
-            usage /= 1024 // apply kilobyte divider
-        } else if usageString.last == "M" && usageString.count == 5 {
-            usage /= 1024
-            usage *= 1000
+        switch usageString.last(where: { $0.isLetter }) {
+        case "K": usage *= 1024
+        case "M": usage *= 1024 * 1024
+        case "G": usage *= 1024 * 1024 * 1024
+        case "T": usage *= 1024 * 1024 * 1024 * 1024
+        default: break
         }
         
         var name: String = command
@@ -262,6 +237,6 @@ public class ProcessReader: Reader<[TopProcess]> {
             name = "Docker"
         }
         
-        return TopProcess(pid: pid, name: name, usage: usage * Double(1000 * 1000), command: command)
+        return TopProcess(pid: pid, name: name, usage: usage, command: command)
     }
 }

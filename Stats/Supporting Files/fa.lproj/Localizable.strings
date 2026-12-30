@@ -88,6 +88,11 @@
 "Run" = "اجرا"; // translategemma:4b
 "Stop" = "توقف"; // gemma4:31b
 "Uninstall" = "حذف نصب";
+"Uninstalling…" = "در حال حذف…";
+"Could not confirm automatic fan control" = "تأیید کنترل خودکار فن‌ها ممکن نشد";
+"Reopen Stats to retry the fan helper update." = "برای تلاش دوباره جهت به‌روزرسانی دستیار فن، Stats را دوباره باز کنید.";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "ممکن است فن‌ها هنوز در حالت دستی باشند. با این حال ابزار کمکی فن حذف شود؟";
+"Could not uninstall fan helper" = "حذف ابزار کمکی فن ممکن نشد";
 "1 sec" = "۱ ثانیه"; // translategemma:4b
 "2 sec" = "۲ ثانیه"; // gemma4:31b
 "3 sec" = "۳ ثانیه"; // gemma4:31b
@@ -98,6 +103,9 @@
 "60 sec" = "۶۰ ثانیه"; // gemma4:31b
 "Eject" = "خارج کردن";
 "Enable" = "فعال کردن"; // qwen3.8:27b
+"History" = "تاریخچه"; // gpt-6
+"Search" = "جستجو"; // gpt-6
+"No results" = "نتیجه‌ای یافت نشد"; // gpt-6
 
 // Setup
 "Stats Setup" = "نصب Stats";
@@ -178,6 +186,7 @@
 "Choose file" = "انتخاب فایل"; // gemma4:31b
 "Stress tests" = "تست‌های استرس"; // gemma4:31b
 "Keep the menubar items position" = "حفظ جایگاه عناصر نوار منو"; // qwen3.8:27b
+"Keep notifications after recovery" = "حفظ اعلان‌ها پس از بازگشت مقادیر به حالت عادی";
 
 // Dashboard
 "Serial number" = "سریال نامبر";
@@ -248,6 +257,7 @@
 // Module Kit
 "Open module settings" = "باز کردن تنظیمات ماژول‌ها";
 "Update interval" = "فاصله به‌روزرسانی";
+"Live" = "زنده";
 "Usage history" = "تاریخچه مصرف";
 "Details" = "جزئیات";
 "Top processes" = "بیشترین پردازش‌ها";
@@ -277,8 +287,6 @@
 
 // CPU
 "CPU usage" = "مصرف سی پی یو";
-"CPU temperature" = "دمای سی پی یو";
-"CPU frequency" = "فرکانس سی پی یو";
 "System" = "سیستم";
 "User" = "کاربر";
 "Idle" = "بیکار";
@@ -320,21 +328,14 @@
 "GPU utilization" = "مصرف جی پی یو";
 "Model" = "مدل";
 "Status" = "وضعیت";
-"Utilization" = "استفاده";
-"Renderer utilization" = "استفاده از رندر";
-"Tiler utilization" = "استفاده از تایلر";
 "GPU usage threshold" = "آستانه مصرف جی پی یو";
 "GPU usage is" = "مصرف جی پی یو %0";
 "ANE utilization" = "استفاده از ANE"; // qwen3.8:27b
-"ANE utilization history" = "تاریخچه استفاده از ANE";
-"FPS history" = "تاریخچه FPS"; // qwen3.8:27b
-"GPU utilization history" = "تاریخچه استفاده از GPU"; // qwen3.8:27b
 "Memory usage history" = "تاریخچه مصرف حافظه";
 
 // RAM
 "Memory usage" = "مصرف حافظه";
 "Memory pressure" = "فشار حافظه";
-"Total" = "کل";
 "Used" = "استفاده شده";
 "App" = "اپ‌ها";
 "Wired" = "سیمی";
@@ -428,6 +429,8 @@
 "Public IP" = "آی پی عمومی";
 "Local IP" = "آی پی محلی";
 "Interface" = "رابط";
+"Up" = "فعال";
+"Down" = "غیرفعال";
 "Physical address" = "آدرس فیزیکی";
 "Refresh" = "بروزرسانی";
 "Network interface" = "رابط شبکه";
@@ -439,11 +442,14 @@
 "Reset data usage" = "ریست مصرف دیتا";
 "VPN mode" = "حالت وی پی ان";
 "Standard" = "استاندارد";
+"Wi-Fi standard" = "استاندارد وای‌فای";
 "Security" = "امنیت";
 "Channel" = "کانال";
 "Autodetection" = "تشخیص خودکار";
 "Widget activation threshold" = "آستانه فعالسازی ویجت";
 "Internet connection" = "اتصال اینترنت";
+"Online" = "آنلاین";
+"Offline" = "آفلاین";
 "Connectivity host" = "میزبان اتصال";
 "Leave empty to disable the check" = "خالی بگذارید تا بررسی غیرفعال شود";
 "Connectivity history" = "تاریخچه اتصال"; // translategemma:4b
@@ -453,6 +459,7 @@
 "Every 24 hours" = "هر ۲۴ ساعت"; // gemma4:31b
 "Last reset" = "آخرین بازنشانی %0 پیش"; // gemma4:31b
 "Latency" = "تأخیر"; // gemma4:31b
+"Jitter" = "نوسان تأخیر";
 "Address" = "آدرس"; // translategemma:4b
 "WiFi network" = "شبکه WiFi"; // gemma4:31b
 "Local IP changed" = "IP محلی تغییر کرده است"; // gemma4:31b
@@ -466,6 +473,7 @@
 "Noise" = "نویز"; // qwen3.8:27b
 "Signal" = "سیگنال"; // qwen3.8:27b
 "Speed" = "سرعت"; // qwen3.8:27b
+"Link speed" = "سرعت پیوند";
 "Network interface changed" = "رابط شبکه تغییر کرد"; // qwen3.8:27b
 "WiFi network changed" = "شبکه WiFi تغییر کرد"; // qwen3.8:27b
 "This will be visible in the text widget" = "این در ویجت متن قابل مشاهده خواهد بود"; // qwen3.8:27b
@@ -512,6 +520,7 @@
 "Bluetooth threshold" = "آستانه Bluetooth"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "ساعت‌ها";
 "Time zone" = "منطقه زمانی"; // gemma4:31b
 "Local" = "محلی"; // translategemma:4b
 "Calendar" = "تقویم"; // translategemma:4b

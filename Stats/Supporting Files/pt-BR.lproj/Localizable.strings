@@ -88,6 +88,11 @@
 "Run" = "Executar"; // translategemma:4b
 "Stop" = "Parar"; // gemma4:31b
 "Uninstall" = "Desinstalar"; // translategemma:4b
+"Uninstalling…" = "Desinstalando…";
+"Could not confirm automatic fan control" = "Não foi possível confirmar o controle automático das ventoinhas";
+"Reopen Stats to retry the fan helper update." = "Abra o Stats novamente para tentar atualizar o assistente de ventoinhas outra vez.";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "As ventoinhas ainda podem estar no modo manual. Deseja remover o software auxiliar da ventoinha mesmo assim?";
+"Could not uninstall fan helper" = "Não foi possível desinstalar o software auxiliar da ventoinha";
 "1 sec" = "1 seg"; // gemma4:31b
 "2 sec" = "2 seg"; // gemma4:31b
 "3 sec" = "3 seg"; // gemma4:31b
@@ -98,6 +103,9 @@
 "60 sec" = "60 seg"; // gemma4:31b
 "Eject" = "Ejetar"; // qwen3.8:27b
 "Enable" = "Ativar"; // qwen3.8:27b
+"History" = "Histórico"; // gpt-6
+"Search" = "Buscar"; // gpt-6
+"No results" = "Nenhum resultado"; // gpt-6
 
 // Setup
 "Stats Setup" = "Configurar Stats";
@@ -178,6 +186,7 @@
 "Choose file" = "Selecionar arquivo"; // gemma4:31b
 "Stress tests" = "Testes de estresse"; // translategemma:4b
 "Keep the menubar items position" = "Manter a posição dos itens da barra de menus"; // qwen3.8:27b
+"Keep notifications after recovery" = "Manter as notificações quando os valores voltarem ao normal";
 
 // Dashboard
 "Serial number" = "Número de série";
@@ -248,6 +257,7 @@
 // Module Kit
 "Open module settings" = "Abrir configurações do módulo";
 "Update interval" = "Intervalo de atualização";
+"Live" = "Em tempo real";
 "Usage history" = "Histórico de uso";
 "Details" = "Detalhes";
 "Top processes" = "Principais processos";
@@ -277,8 +287,6 @@
 
 // CPU
 "CPU usage" = "Uso da CPU";
-"CPU temperature" = "Temperatura da CPU";
-"CPU frequency" = "Frequência da CPU";
 "System" = "Sistema";
 "User" = "Usuário";
 "Idle" = "Ocioso";
@@ -320,21 +328,14 @@
 "GPU utilization" = "Utilização da GPU";
 "Model" = "Modelo";
 "Status" = "Status";
-"Utilization" = "Utilização";
-"Renderer utilization" = "Utilização de renderização";
-"Tiler utilization" = "Utilização de tiler";
 "GPU usage threshold" = "Limite de uso da GPU";
 "GPU usage is" = "Uso da GPU é de %0";
 "ANE utilization" = "Utilização da ANE"; // qwen3.8:27b
-"ANE utilization history" = "Histórico de utilização da ANE"; // qwen3.8:27b
-"FPS history" = "Histórico de FPS"; // qwen3.8:27b
-"GPU utilization history" = "Histórico de utilização da GPU"; // qwen3.8:27b
 "Memory usage history" = "Histórico de uso da memória";
 
 // RAM
 "Memory usage" = "Memória usada";
 "Memory pressure" = "Pressão de memória";
-"Total" = "Total";
 "Used" = "Usada";
 "App" = "Aplicativos"; // gemma4:31b
 "Wired" = "Residente";
@@ -428,6 +429,8 @@
 "Public IP" = "IP Público";
 "Local IP" = "IP Local";
 "Interface" = "Interface";
+"Up" = "Ativada";
+"Down" = "Desativada";
 "Physical address" = "Endereço físico";
 "Refresh" = "Atualizar";
 "Network interface" = "Interface de rede";
@@ -439,11 +442,14 @@
 "Reset data usage" = "Resetar uso de dados";
 "VPN mode" = "Modo VPN";
 "Standard" = "Padrão";
+"Wi-Fi standard" = "Padrão Wi-Fi";
 "Security" = "Segurança";
 "Channel" = "Canal";
 "Autodetection" = "Autodetecção";
 "Widget activation threshold" = "Limite de ativação do widget";
 "Internet connection" = "Conexão com a internet";
+"Online" = "Online";
+"Offline" = "Offline";
 "Connectivity host" = "Host de conectividade";
 "Leave empty to disable the check" = "Deixe em branco para desativar a verificação";
 "Connectivity history" = "Histórico de conectividade"; // translategemma:4b
@@ -453,6 +459,7 @@
 "Every 24 hours" = "Cada 24 horas";
 "Last reset" = "Último reset foi %0 atrás";
 "Latency" = "Latência"; // translategemma:4b
+"Jitter" = "Variação de latência";
 "Address" = "Endereço"; // translategemma:4b
 "WiFi network" = "Rede WiFi"; // gemma4:31b
 "Local IP changed" = "O IP local mudou"; // gemma4:31b
@@ -466,6 +473,7 @@
 "Noise" = "Ruído"; // qwen3.8:27b
 "Signal" = "Sinal"; // qwen3.8:27b
 "Speed" = "Velocidade"; // qwen3.8:27b
+"Link speed" = "Velocidade do link";
 "Network interface changed" = "Interface de rede alterada"; // qwen3.8:27b
 "WiFi network changed" = "Rede WiFi alterada"; // qwen3.8:27b
 "This will be visible in the text widget" = "Isso ficará visível no widget de texto"; // qwen3.8:27b
@@ -512,6 +520,7 @@
 "Bluetooth threshold" = "Limite do Bluetooth"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "Relógios";
 "Time zone" = "Fuso horário";
 "Local" = "Local";
 "Calendar" = "Calendário"; // translategemma:4b

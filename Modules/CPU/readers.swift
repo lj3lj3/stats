@@ -70,7 +70,7 @@ internal class LoadReader: Reader<CPU_Load> {
         self.hasHyperthreadingCores = sysctlByName("hw.physicalcpu") != sysctlByName("hw.logicalcpu")
         [CTL_HW, HW_NCPU].withUnsafeBufferPointer { mib in
             var sizeOfNumCPUs: size_t = MemoryLayout<uint>.size
-            let status = sysctl(processor_info_array_t(mutating: mib.baseAddress), 2, &numCPUs, &sizeOfNumCPUs, nil, 0)
+            let status = sysctl(processor_info_array_t(mutating: mib.baseAddress), 2, &self.numCPUs, &sizeOfNumCPUs, nil, 0)
             if status != 0 {
                 self.numCPUs = 1
             }
@@ -104,7 +104,7 @@ internal class LoadReader: Reader<CPU_Load> {
                         &- UInt32(bitPattern: prevCpuInfo[Int(CPU_STATE_MAX * i + CPU_STATE_NICE)])
                     let idle = UInt32(bitPattern: self.cpuInfo[Int(CPU_STATE_MAX * i + CPU_STATE_IDLE)])
                         &- UInt32(bitPattern: prevCpuInfo[Int(CPU_STATE_MAX * i + CPU_STATE_IDLE)])
-                    
+                        
                     let inUse = UInt64(user) + UInt64(system) + UInt64(nice)
                     let total = inUse + UInt64(idle)
                     if total != 0 {
@@ -143,7 +143,7 @@ internal class LoadReader: Reader<CPU_Load> {
             error("host_processor_info(): \(String(cString: mach_error_string(result), encoding: String.Encoding.ascii) ?? "unknown error")", log: self.log)
         }
         
-        let cpuInfo = hostCPULoadInfo()
+        let cpuInfo = self.hostCPULoadInfo()
         if cpuInfo == nil {
             self.CPUUsageLock.unlock()
             self.callback(nil)
@@ -245,33 +245,7 @@ public class ProcessReader: Reader<[TopProcess]> {
             return
         }
         
-        let task = Process()
-        task.executableURL = URL(fileURLWithPath: "/bin/ps")
-        task.arguments = ["-Aceo pid,pcpu,comm", "-r"]
-        
-        let outputPipe = Pipe()
-        let errorPipe = Pipe()
-        
-        defer {
-            outputPipe.fileHandleForReading.closeFile()
-            errorPipe.fileHandleForReading.closeFile()
-        }
-        
-        task.standardOutput = outputPipe
-        task.standardError = errorPipe
-        
-        do {
-            try task.run()
-        } catch let err {
-            error("error read ps: \(err.localizedDescription)", log: self.log)
-            return
-        }
-        
-        let outputData = outputPipe.fileHandleForReading.readDataToEndOfFile()
-        let errorData = errorPipe.fileHandleForReading.readDataToEndOfFile()
-        let output = String(data: outputData, encoding: .utf8)
-        _ = String(data: errorData, encoding: .utf8)
-        guard let output, !output.isEmpty else { return }
+        guard let output = processList(path: "/bin/ps", arguments: ["-Aceo pid,pcpu,comm", "-r"]) else { return }
         
         var index = 0
         var processes: [TopProcess] = []
@@ -319,6 +293,8 @@ public class TemperatureReader: Reader<Double> {
             self.list = ["Te05", "Te09", "Te0H", "Te0S", "Tp01", "Tp05", "Tp09", "Tp0D", "Tp0V", "Tp0Y", "Tp0b", "Tp0e"]
         case .m5, .m5Pro, .m5Max, .m5Ultra:
             self.list = ["Tp00", "Tp04", "Tp08", "Tp0C", "Tp0G", "Tp0K", "Tp0O", "Tp0R", "Tp0U", "Tp0X", "Tp0a", "Tp0d", "Tp0g", "Tp0j", "Tp0m", "Tp0p", "Tp0u", "Tp0y"]
+        case .m6, .m6Pro, .m6Max:
+            self.list = ["Tp0j", "Tp0g", "Tp09", "Tp07", "Tp0m", "Tp0L", "Tp0I", "Tp0d", "Tp0E", "Tp0G", "Tp0b", "Tp05", "Te07", "Te08", "Te09", "Te0c", "Te0h", "Te0i"]
         default: break
         }
     }
@@ -351,6 +327,9 @@ public class TemperatureReader: Reader<Double> {
         }
         
         self.callback(temperature)
+        if temperature == nil {
+            self.callbackHandler(nil)
+        }
     }
 }
 

@@ -68,7 +68,16 @@ public protocol Sensor_p {
     var formattedPopupValue: String { get }
 }
 
-public class Sensors_List: Codable, RemoteType {
+extension Sensor_p {
+    var previewValue: Double {
+        if let fan = self as? Fan {
+            return Double(fan.percentage)
+        }
+        return self.value
+    }
+}
+
+public class Sensors_List: Codable, RemoteType, HistoryValues {
     private var queue: DispatchQueue = DispatchQueue(label: "eu.exelban.Stats.Sensors.SynchronizedArray", attributes: .concurrent)
     
     private var list: [Sensor_p] = []
@@ -96,7 +105,7 @@ public class Sensors_List: Codable, RemoteType {
     public init() {}
     
     public func encode(to encoder: Encoder) throws {
-        let wrappers = sensors.map { Sensor_w($0) }
+        let wrappers = self.sensors.map { Sensor_w($0) }
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(wrappers, forKey: .sensors)
     }
@@ -107,14 +116,25 @@ public class Sensors_List: Codable, RemoteType {
         self.sensors = wrappers.map { $0.sensor }
     }
     
+    var previewSensors: [Sensor_p] {
+        let unknown = Store.shared.bool(key: "Sensors_unknown", defaultValue: false)
+        return self.sensors.filter { $0.value.isFinite && (unknown || $0.group != .unknown) }
+    }
+    
+    public var historyValues: [String: Double] {
+        var values: [String: Double] = [:]
+        for sensor in self.previewSensors {
+            values[sensor.key] = sensor.previewValue / 100
+        }
+        return values
+    }
+    
     public func remote() -> String? {
-        let sensors = self.sensors.filter({ $0.group != .unknown && $0.value.isFinite })
-        var string = "\(sensors.count)"
-        for sensor in sensors {
+        let readings = self.sensors.filter { $0.group != .unknown && $0.value.isFinite }
+        var string = "\(readings.count)"
+        for sensor in readings {
             let key = self.escapeRemoteField(sensor.key)
-            let name = self.escapeRemoteField(sensor.name)
-            let type = sensor.type.remoteCode
-            string += ",\(key),\(name),\(type),\(sensor.value)"
+            string += ",\(key),,\(sensor.type.remoteCode),\(sensor.value)"
         }
         string += "$"
         return string
@@ -155,7 +175,7 @@ public struct Sensor_w: Codable {
     
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        switch sensor {
+        switch self.sensor {
         case let payload as Sensor:
             try container.encode(Typ.sensor, forKey: .base)
             try container.encode(payload, forKey: .payload)
@@ -215,46 +235,46 @@ public struct Sensor: Sensor_p, Codable {
     public var formattedValue: String {
         switch self.type {
         case .temperature:
-            return temperature(value)
+            return temperature(self.value)
         case .voltage:
-            let val = value >= 100 ? "\(Int(value))" : String(format: "%.3f", value)
-            return "\(val)\(unit)"
+            let val = self.value >= 100 ? "\(Int(self.value))" : String(format: "%.3f", self.value)
+            return "\(val)\(self.unit)"
         case .power, .energy:
-            let val = value >= 100 ? "\(Int(value))" : String(format: "%.2f", value)
-            return "\(val)\(unit)"
+            let val = self.value >= 100 ? "\(Int(self.value))" : String(format: "%.2f", self.value)
+            return "\(val)\(self.unit)"
         case .current:
-            let val = value >= 100 ? "\(Int(value))" : String(format: "%.2f", value)
-            return "\(val)\(unit)"
+            let val = self.value >= 100 ? "\(Int(self.value))" : String(format: "%.2f", self.value)
+            return "\(val)\(self.unit)"
         case .fan:
-            return "\(Int(value)) \(unit)"
+            return "\(Int(self.value)) \(self.unit)"
         }
     }
     public var formattedPopupValue: String {
         switch self.type {
         case .temperature:
-            return temperature(value, fractionDigits: 1)
+            return temperature(self.value, fractionDigits: 1)
         case .voltage:
-            let val = value >= 100 ? "\(Int(value))" : String(format: "%.3f", value)
-            return "\(val)\(unit)"
+            let val = self.value >= 100 ? "\(Int(self.value))" : String(format: "%.3f", self.value)
+            return "\(val)\(self.unit)"
         case .power, .energy:
-            let val = value >= 100 ? "\(Int(value))" : String(format: "%.2f", value)
-            return "\(val)\(unit)"
+            let val = self.value >= 100 ? "\(Int(self.value))" : String(format: "%.2f", self.value)
+            return "\(val)\(self.unit)"
         case .current:
-            let val = value >= 100 ? "\(Int(value))" : String(format: "%.2f", value)
-            return "\(val)\(unit)"
+            let val = self.value >= 100 ? "\(Int(self.value))" : String(format: "%.2f", self.value)
+            return "\(val)\(self.unit)"
         case .fan:
-            return "\(Int(value)) \(unit)"
+            return "\(Int(self.value)) \(self.unit)"
         }
     }
     public var formattedMiniValue: String {
         switch self.type {
         case .temperature:
-            return temperature(value).replacingOccurrences(of: "C", with: "").replacingOccurrences(of: "F", with: "")
+            return temperature(self.value).replacingOccurrences(of: "C", with: "").replacingOccurrences(of: "F", with: "")
         case .voltage, .power, .energy, .current:
-            let val = value >= 9.95 ? "\(Int(round(value)))" : String(format: "%.1f", value)
-            return "\(val)\(unit)"
+            let val = self.value >= 9.95 ? "\(Int(round(self.value)))" : String(format: "%.1f", self.value)
+            return "\(val)\(self.unit)"
         case .fan:
-            return "\(Int(value))"
+            return "\(Int(self.value))"
         }
     }
     public var localValue: Double {
@@ -295,12 +315,17 @@ public struct Fan: Sensor_p, Codable {
     public var maxSpeed: Double
     public var value: Double
     public var mode: FanMode
+    var maxPercentage: Int?
     
-    public var percentage: Int {
-        if self.value != 0 && self.maxSpeed != 0 && self.value != 1 && self.maxSpeed != 1 {
-            return (100*Int(self.value)) / Int(self.maxSpeed)
+    var speedPercentage: Int? {
+        if let maxPercentage = self.maxPercentage {
+            return maxPercentage
         }
-        return 0
+        guard self.value != 1 && self.maxSpeed > 1 else { return nil }
+        return (100*Int(self.value)) / Int(self.maxSpeed)
+    }
+    public var percentage: Int {
+        return self.speedPercentage ?? 0
     }
     
     public var group: SensorGroup = .sensor
@@ -661,6 +686,7 @@ internal let SensorsList: [Sensor] = [
     
     Sensor(key: "PC3C", name: "RAM", group: .sensor, type: .power, platforms: Platform.all),
     Sensor(key: "PPBR", name: "Battery", group: .sensor, type: .power, platforms: Platform.all),
+    Sensor(key: "PD0R", name: "DC In Rail Power", group: .sensor, type: .power, platforms: Platform.all),
     Sensor(key: "PDTR", name: "DC In", group: .sensor, type: .power, platforms: Platform.all),
     Sensor(key: "PMTR", name: "Memory Total", group: .sensor, type: .power, platforms: Platform.all),
     Sensor(key: "PSTR", name: "System Total", group: .sensor, type: .power, platforms: Platform.all),

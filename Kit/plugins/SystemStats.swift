@@ -12,8 +12,10 @@
 
 import Foundation
 import Cocoa
+import Carbon
 import CoreAudio
 import Security
+import LocalAuthentication
 
 public protocol RemoteType {
     func remote() -> String?
@@ -71,6 +73,9 @@ public class SystemStats {
             }
         }
     }
+    fileprivate var remoteEnabled: Bool {
+        self.monitoring || self.control || self.update
+    }
     public let id: UUID
     public var isAuthorized: Bool = false
     public var auth: RemoteAuth = RemoteAuth()
@@ -84,8 +89,20 @@ public class SystemStats {
         return URLSession(configuration: config)
     }()
     
+    private static let keyCodes = [
+        "up": kVK_UpArrow,
+        "down": kVK_DownArrow,
+        "left": kVK_LeftArrow,
+        "right": kVK_RightArrow,
+        "enter": kVK_Return,
+        "esc": kVK_Escape
+    ]
     private var lastSleepTime: Date?
     private var lastRegisterTime: Date?
+    private var sensorNames: [String: String]?
+    private var sensorNamesPending = false
+    private var registeringSensorNames = false
+    private var sensorNamesRetryAfter = Date.distantPast
     fileprivate let cooldownLock = NSLock()
     
     struct Details: Codable {
@@ -120,6 +137,7 @@ public class SystemStats {
         let gpu: [gpu_s]?
         let ram: [dimm_s]?
         let disk: [disk_s]?
+        let sensors: [String: String]?
     }
     
     public init() {
@@ -156,7 +174,7 @@ public class SystemStats {
         }
         
         if self.auth.hasCredentials() {
-            info("Found auth credentials for remote monitoring, starting Remote...", log: self.log)
+            info("Found auth credentials for Stats Remote", log: self.log)
             self.start()
         }
         
@@ -184,8 +202,15 @@ public class SystemStats {
             DispatchQueue.main.async { self.logout() }
             return
         }
-        self.auth.logout()
+        guard self.auth.logout() else { return }
+        self.cooldownLock.lock()
+        self.sensorNamesPending = self.sensorNames != nil
+        self.registeringSensorNames = false
+        self.sensorNamesRetryAfter = .distantPast
+        self.lastRegisterTime = nil
+        self.cooldownLock.unlock()
         self.mqtt.disconnect()
+        self.plan = nil
         self.isAuthorized = false
         debug("Logout successfully from Stats Remote", log: self.log)
         NotificationCenter.default.post(name: .remoteState, object: nil, userInfo: ["auth": self.isAuthorized])
@@ -238,12 +263,16 @@ public class SystemStats {
     @objc private func successLogin() {
         self.isAuthorized = true
         NotificationCenter.default.post(name: .remoteState, object: nil, userInfo: ["auth": self.isAuthorized])
-        self.mqtt.connect()
+        self.start()
         debug("Login successfully on Stats Remote", log: self.log)
     }
     
     public func start() {
-        self.mqtt.connect()
+        if self.remoteEnabled {
+            self.mqtt.connect()
+        } else {
+            self.fetchAccount()
+        }
     }
     
     fileprivate func authorize(rejectedToken: String? = nil, completion: @escaping (Result<String, Error>) -> Void) {
@@ -315,7 +344,33 @@ public class SystemStats {
         self.mqtt.disconnect()
     }
     
-    private func registerDevice(omitCooldown: Bool = false) {
+    public func setSensorNames(_ names: [String: String]) {
+        self.cooldownLock.lock()
+        defer { self.cooldownLock.unlock() }
+        guard self.sensorNames != names else { return }
+        self.sensorNames = names
+        self.sensorNamesPending = true
+    }
+    
+    fileprivate func registerPendingSensorNames() {
+        self.cooldownLock.lock()
+        defer { self.cooldownLock.unlock() }
+        guard self.sensorNamesPending, !self.registeringSensorNames,
+              Date() >= self.sensorNamesRetryAfter, let names = self.sensorNames else { return }
+        self.sensorNamesPending = false
+        self.registeringSensorNames = true
+        let generation = self.auth.generation
+        DispatchQueue.main.async {
+            guard self.auth.generation == generation else { return }
+            self.registerDevice(omitCooldown: true, sensorNames: names)
+        }
+    }
+    
+    private func registerDevice(omitCooldown: Bool = false, sensorNames: [String: String]? = nil) {
+        guard self.remoteEnabled else {
+            self.finishSensorRegistration(sensorNames, response: nil, generation: self.auth.generation)
+            return
+        }
         let oneHour: TimeInterval = 3600
         let now = Date()
         self.cooldownLock.lock()
@@ -324,10 +379,51 @@ public class SystemStats {
             debug("Device registration skipped: cooldown period not met", log: self.log)
             return
         }
+        let generation = self.auth.generation
+        if sensorNames != nil && !self.shouldSendMetric(key: "Sensors@SensorsReader") {
+            self.registeringSensorNames = false
+            self.sensorNamesPending = true
+            self.cooldownLock.unlock()
+            return
+        }
         self.lastRegisterTime = now
         self.cooldownLock.unlock()
         
-        guard let url = URL(string: "\(SystemStats.host)/v1/machine") else { return }
+        guard let request = self.registrationRequest(sensorNames: sensorNames) else {
+            self.finishSensorRegistration(sensorNames, response: nil, generation: generation)
+            return
+        }
+        self.authorizedData(for: request) { [weak self] data, response, _ in
+            guard let self else { return }
+            let httpResponse = response as? HTTPURLResponse
+            self.finishSensorRegistration(sensorNames, response: httpResponse, generation: generation)
+            guard self.auth.generation == generation, let httpResponse else { return }
+            if httpResponse.statusCode == 200 {
+                debug("Registered device: \(SystemStats.shared.id.uuidString)", log: self.log)
+                self.fetchAccount()
+            } else {
+                let bodyString = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+                debug("Register remote failed (\(httpResponse.statusCode)): \(bodyString)", log: self.log)
+            }
+        }
+    }
+    
+    private func finishSensorRegistration(_ names: [String: String]?, response: HTTPURLResponse?, generation: UInt) {
+        guard names != nil else { return }
+        self.cooldownLock.lock()
+        defer { self.cooldownLock.unlock() }
+        guard self.auth.generation == generation else { return }
+        self.registeringSensorNames = false
+        if response?.statusCode == 200 {
+            self.sensorNamesRetryAfter = .distantPast
+        } else {
+            self.sensorNamesPending = true
+            self.sensorNamesRetryAfter = Date().addingTimeInterval(60)
+        }
+    }
+    
+    private func registrationRequest(sensorNames: [String: String]?) -> URLRequest? {
+        guard let url = URL(string: "\(SystemStats.host)/v1/machine") else { return nil }
         
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -363,24 +459,15 @@ public class SystemStats {
                     cpu: SystemKit.shared.device.info.cpu,
                     gpu: SystemKit.shared.device.info.gpu,
                     ram: SystemKit.shared.device.info.ram?.dimms,
-                    disk: SystemKit.shared.device.info.disk
+                    disk: SystemKit.shared.device.info.disk,
+                    sensors: sensorNames
                 )
             )
         )
         
-        guard let body = try? JSONEncoder().encode(payload) else { return }
+        guard let body = try? JSONEncoder().encode(payload) else { return nil }
         request.httpBody = body
-        
-        self.authorizedData(for: request) { [weak self] data, response, _ in
-            guard let self, let httpResponse = response as? HTTPURLResponse else { return }
-            if httpResponse.statusCode == 200 {
-                debug("Registered device: \(SystemStats.shared.id.uuidString)", log: self.log)
-                self.fetchAccount()
-            } else {
-                let bodyString = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
-                debug("Register remote failed (\(httpResponse.statusCode)): \(bodyString)", log: self.log)
-            }
-        }
+        return request
     }
     
     private func fetchAccount() {
@@ -388,7 +475,6 @@ public class SystemStats {
         
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
-        request.setValue("Bearer \(SystemStats.shared.auth.accessToken)", forHTTPHeaderField: "Authorization")
         
         struct AccountResponse: Codable {
             let plan: AccountPlan
@@ -425,10 +511,33 @@ public class SystemStats {
         case "disable":
             self.disableControl()
         case "sleep":
-            self.sleep()
+            self.mqtt.controlAck(cmd) {
+                DispatchQueue.main.async {
+                    self.sleep()
+                }
+            }
+            return
         case "restart-client":
-            self.mqtt.controlAck(cmd)
-            restartApp(self)
+            self.mqtt.controlAck(cmd) {
+                DispatchQueue.main.async {
+                    restartApp(self)
+                }
+            }
+            return
+        case "key":
+            guard let payload, let key = String(data: payload, encoding: .utf8),
+                  let code = Self.keyCodes[key] else { return }
+            guard CGPreflightPostEventAccess() || CGRequestPostEventAccess() else {
+                debug("Remote key press requires permission to post keyboard events", log: self.log)
+                return
+            }
+            let keyCode = CGKeyCode(code)
+            guard let down = CGEvent(keyboardEventSource: nil, virtualKey: keyCode, keyDown: true),
+                  let up = CGEvent(keyboardEventSource: nil, virtualKey: keyCode, keyDown: false) else { return }
+            down.flags = []
+            up.flags = []
+            down.post(tap: .cghidEventTap)
+            up.post(tap: .cghidEventTap)
         case "volume":
             guard let payload else { return }
             let value = String(data: payload, encoding: .utf8)
@@ -587,28 +696,7 @@ public class RemoteAuth {
         return self.credentialGeneration
     }
     public var accessToken: String {
-        get {
-            self.credentialLock.lock()
-            defer { self.credentialLock.unlock() }
-            return RemoteKeychain.read("access_token") ?? ""
-        }
-        set {
-            self.credentialLock.lock()
-            defer { self.credentialLock.unlock() }
-            RemoteKeychain.write(newValue, for: "access_token")
-        }
-    }
-    private var refreshToken: String {
-        get {
-            self.credentialLock.lock()
-            defer { self.credentialLock.unlock() }
-            return RemoteKeychain.read("refresh_token") ?? ""
-        }
-        set {
-            self.credentialLock.lock()
-            defer { self.credentialLock.unlock() }
-            RemoteKeychain.write(newValue, for: "refresh_token")
-        }
+        (try? RemoteKeychain.credentials())?.access_token ?? ""
     }
     private var clientID: String = "stats"
     
@@ -628,7 +716,7 @@ public class RemoteAuth {
     
     private static let formAllowed: CharacterSet = CharacterSet(charactersIn:
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
-    
+        
     private static func formBody(_ pairs: [(String, String)]) -> Data {
         let body = pairs.map { key, value in
             let k = key.addingPercentEncoding(withAllowedCharacters: formAllowed) ?? key
@@ -638,8 +726,87 @@ public class RemoteAuth {
         return Data(body.utf8)
     }
     
+    private final class EnrollmentSession: NSObject, URLSessionTaskDelegate {
+        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                        newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+            completionHandler(nil)
+        }
+    }
+    
+    public static func enroll(_ arguments: [String]) async throws -> String {
+        try RemoteKeychain.disableEnrollmentPrompts()
+        if arguments == ["credentials"] {
+            if try RemoteKeychain.migrate() != nil { return "ready" }
+            try RemoteKeychain.checkWritable()
+            return "missing"
+        }
+        
+        let session = URLSession(configuration: .ephemeral, delegate: EnrollmentSession(), delegateQueue: nil)
+        defer { session.finishTasksAndInvalidate() }
+        if arguments == ["poll"] {
+            let data = FileHandle.standardInput.readDataToEndOfFile()
+            guard let code = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .newlines), !code.isEmpty else {
+                throw CocoaError(.fileReadCorruptFile)
+            }
+            var request = URLRequest(url: SystemStats.authHost.appendingPathComponent("token"), timeoutInterval: 30)
+            request.httpMethod = "POST"
+            request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+            request.httpBody = self.formBody([
+                ("client_id", "stats"),
+                ("grant_type", "urn:ietf:params:oauth:grant-type:device_code"),
+                ("device_code", code)
+            ])
+            let result: (Data, URLResponse)
+            do {
+                result = try await session.data(for: request)
+            } catch is URLError {
+                return "retry"
+            }
+            guard let http = result.1 as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+            switch http.statusCode {
+            case 200:
+                let tokens = try JSONDecoder().decode(TokenResponse.self, from: result.0)
+                try RemoteKeychain.store(tokens)
+                return "ready"
+            case 400:
+                let body = try JSONSerialization.jsonObject(with: result.0) as? [String: Any]
+                let error = body?["error"] as? String ?? ""
+                switch error.isEmpty || error == "BAD_REQUEST" ? body?["message"] as? String : error {
+                case "authorization_pending": return "pending"
+                case "slow_down": return "slow_down"
+                default: throw RemoteAuthError.unauthorized
+                }
+            case 429: return "slow_down"
+            case 500...599: return "retry"
+            default: throw URLError(.badServerResponse)
+            }
+        }
+        guard arguments.count == 2, arguments[0] == "status", let id = UUID(uuidString: arguments[1]) else {
+            throw CocoaError(.validationMissingMandatoryProperty)
+        }
+        guard let tokens = try RemoteKeychain.credentials() else { throw RemoteAuthError.unauthorized }
+        var request = URLRequest(url: SystemStats.host.appendingPathComponent("v1/machine"), timeoutInterval: 15)
+        request.setValue("Bearer \(tokens.access_token)", forHTTPHeaderField: "Authorization")
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+        if http.statusCode == 403 { return "denied" }
+        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        
+        struct Machine: Decodable {
+            let id: String
+            let online: Bool
+        }
+        let machines = try JSONDecoder().decode([Machine].self, from: data)
+        guard let machine = machines.first(where: { UUID(uuidString: $0.id) == id }) else { return "missing" }
+        return machine.online ? "online" : "offline"
+    }
+    
     public init() {
-        RemoteKeychain.migrateFromUserDefaultsIfNeeded()
+        do {
+            try RemoteKeychain.migrate()
+        } catch {
+            print("Remote credential migration failed: \(error.localizedDescription)")
+        }
     }
     
     deinit {
@@ -652,9 +819,7 @@ public class RemoteAuth {
         }
     }
     public func hasCredentials() -> Bool {
-        self.credentialLock.lock()
-        defer { self.credentialLock.unlock() }
-        return !self.accessToken.isEmpty && !self.refreshToken.isEmpty
+        (try? RemoteKeychain.credentials()) != nil
     }
     
     public func login(completion: @escaping (URL?) -> Void) {
@@ -690,11 +855,16 @@ public class RemoteAuth {
         }
     }
     
-    public func logout() {
+    fileprivate func logout() -> Bool {
         self.credentialLock.lock()
+        do {
+            try RemoteKeychain.clear()
+        } catch {
+            self.credentialLock.unlock()
+            print("Could not remove remote credentials: \(error.localizedDescription)")
+            return false
+        }
         self.credentialGeneration &+= 1
-        self.accessToken = ""
-        self.refreshToken = ""
         let completions = self.refreshCompletions
         self.refreshCompletions.removeAll()
         self.isRefreshing = false
@@ -702,21 +872,24 @@ public class RemoteAuth {
         self.repeater?.pause()
         self.repeater = nil
         completions.forEach { $0(.failure(CancellationError())) }
+        return true
     }
     
     fileprivate func authorize(rejectedToken: String? = nil, completion: @escaping (Result<String, Error>) -> Void) {
         self.credentialLock.lock()
-        let token = self.accessToken
-        let refreshToken = self.refreshToken
-        guard !token.isEmpty && !refreshToken.isEmpty else {
+        let tokens: TokenResponse
+        do {
+            guard let stored = try RemoteKeychain.credentials() else { throw RemoteAuthError.unauthorized }
+            tokens = stored
+        } catch {
             self.credentialLock.unlock()
-            completion(.failure(RemoteAuthError.unauthorized))
+            completion(.failure(error))
             return
         }
         // Another request may already have replaced the token rejected by the server.
-        if rejectedToken != token && !self.isTokenExpired() {
+        if rejectedToken != tokens.access_token && !self.isTokenExpired(tokens.access_token) {
             self.credentialLock.unlock()
-            completion(.success(token))
+            completion(.success(tokens.access_token))
             return
         }
         self.refreshCompletions.append(completion)
@@ -733,7 +906,7 @@ public class RemoteAuth {
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.httpBody = RemoteAuth.formBody([
             ("grant_type", "refresh_token"),
-            ("refresh_token", refreshToken),
+            ("refresh_token", tokens.refresh_token),
             ("device_id", SystemStats.shared.id.uuidString)
         ])
         
@@ -764,9 +937,10 @@ public class RemoteAuth {
         let authorization: Result<String, Error>
         switch result {
         case .success(let token):
-            self.accessToken = token.access_token
-            self.refreshToken = token.refresh_token
-            authorization = .success(token.access_token)
+            authorization = Result {
+                try RemoteKeychain.store(token)
+                return token.access_token
+            }
         case .failure(let error):
             authorization = .failure(error)
         }
@@ -851,9 +1025,10 @@ public class RemoteAuth {
                         completion(CancellationError())
                         return
                     }
-                    self.accessToken = result.access_token
-                    self.refreshToken = result.refresh_token
-                    self.credentialLock.unlock()
+                    do {
+                        defer { self.credentialLock.unlock() }
+                        try RemoteKeychain.store(result)
+                    }
                     self.repeater?.pause()
                     self.repeater = nil
                     DispatchQueue.main.async {
@@ -889,15 +1064,15 @@ public class RemoteAuth {
         }.resume()
     }
     
-    private func isTokenExpired() -> Bool {
-        let parts = self.accessToken.components(separatedBy: ".")
+    private func isTokenExpired(_ token: String) -> Bool {
+        let parts = token.components(separatedBy: ".")
         guard parts.count == 3 else { return true }
         
         let payload = parts[1]
         var base64 = payload
             .replacingOccurrences(of: "-", with: "+")
             .replacingOccurrences(of: "_", with: "/")
-        
+            
         while base64.count % 4 != 0 {
             base64 += "="
         }
@@ -920,6 +1095,7 @@ final class RemoteMetricBatch {
     private let publish: (Data) -> Void
     private var pending: [String: String] = [:]
     private var flush: DispatchWorkItem?
+    private var lastSensorWindow: Int?
     
     init(queue: DispatchQueue, isEnabled: @escaping (String) -> Bool = { _ in true }, publish: @escaping (Data) -> Void) {
         self.queue = queue
@@ -933,9 +1109,15 @@ final class RemoteMetricBatch {
     
     func append(key: String, value: RemoteType) {
         guard self.isEnabled(key) else { return }
-        guard let value = value.remote() else { return }
+        if key == "Sensors@SensorsReader" {
+            let window = Int(ProcessInfo.processInfo.systemUptime / 3)
+            guard self.lastSensorWindow != window else { return }
+            self.lastSensorWindow = window
+            SystemStats.shared.registerPendingSensorNames()
+        }
+        guard let metric = value.remote() else { return }
         
-        self.pending[key] = value
+        self.pending[key] = metric
         guard self.flush == nil else { return }
         
         let work = DispatchWorkItem { [weak self] in
@@ -953,6 +1135,9 @@ final class RemoteMetricBatch {
     }
     
     func remove(module: String) {
+        if module == "Sensors" {
+            self.lastSensorWindow = nil
+        }
         self.pending = self.pending.filter { !$0.key.hasPrefix("\(module)@") }
         if self.pending.isEmpty {
             self.flush?.cancel()
@@ -961,6 +1146,7 @@ final class RemoteMetricBatch {
     }
     
     func cancel() {
+        self.lastSensorWindow = nil
         self.flush?.cancel()
         self.flush = nil
         self.pending.removeAll()
@@ -1025,8 +1211,7 @@ class MQTTManager: NSObject {
         self.session = URLSession(configuration: .default, delegate: self, delegateQueue: delegateQueue)
         
         self.reachability.reachable = { [weak self] in
-            if SystemStats.shared.auth.hasCredentials(),
-               SystemStats.shared.monitoring || SystemStats.shared.control || SystemStats.shared.update {
+            if SystemStats.shared.auth.hasCredentials() {
                 self?.connect()
             }
         }
@@ -1050,7 +1235,7 @@ class MQTTManager: NSObject {
     
     public func connect(rejectedToken: String? = nil) {
         self.onStateQueue {
-            guard !self.isConnected && !self.isConnecting else { return }
+            guard SystemStats.shared.remoteEnabled, !self.isConnected && !self.isConnecting else { return }
             self.isDisconnected = false
             self.isConnecting = true
             let generation = self.connectionGeneration
@@ -1139,7 +1324,7 @@ class MQTTManager: NSObject {
     
     private func sendConnect() {
         guard let token = self.connectionToken else { return }
-        let connectPacket = createConnectPacket(username: SystemStats.shared.id.uuidString, password: token)
+        let connectPacket = self.createConnectPacket(username: SystemStats.shared.id.uuidString, password: token)
         self.webSocket?.send(.data(connectPacket)) { error in
             if let error = error {
                 print("Error sending MQTT CONNECT: \(error)")
@@ -1161,22 +1346,24 @@ class MQTTManager: NSObject {
         }
     }
     
-    public func controlAck(_ cmd: String) {
+    public func controlAck(_ cmd: String, completion: (() -> Void)? = nil) {
         let topic = "stats/\(SystemStats.shared.id.uuidString)/control-ack"
-        if let payload = cmd.data(using: .utf8) {
-            self.publish(topic: topic, data: payload)
-        }
+        self.publish(topic: topic, data: Data(cmd.utf8), completion: completion)
     }
     
-    public func publish(topic: String, data: Data, retain: Bool = false) {
+    public func publish(topic: String, data: Data, retain: Bool = false, completion: (() -> Void)? = nil) {
         self.onStateQueue {
-            guard self.isConnected else { return }
+            guard self.isConnected, let socket = self.webSocket else {
+                completion?()
+                return
+            }
             
             let publishPacket = self.createPublishPacket(topic: topic, payload: data, retain: retain)
-            self.webSocket?.send(.data(publishPacket)) { error in
+            socket.send(.data(publishPacket)) { error in
                 if let error = error {
                     print("Error publishing MQTT message: \(error)")
                 }
+                completion?()
             }
         }
     }
@@ -1204,7 +1391,7 @@ class MQTTManager: NSObject {
     private func subscribe(to topic: String) {
         guard self.isConnected else { return }
         
-        let subscribePacket = createSubscribePacket(topic: topic)
+        let subscribePacket = self.createSubscribePacket(topic: topic)
         self.webSocket?.send(.data(subscribePacket)) { error in
             if let error = error {
                 print("Error subscribing to MQTT topic: \(error)")
@@ -1218,7 +1405,7 @@ class MQTTManager: NSObject {
         let fixedHeaderByte = MQTTPacketType.connect.rawValue << 4
         
         var variableHeader = Data()
-        variableHeader.append(contentsOf: encodeString("MQTT"))
+        variableHeader.append(contentsOf: self.encodeString("MQTT"))
         variableHeader.append(4)
         
         var connectFlags: UInt8 = 0x00
@@ -1228,13 +1415,13 @@ class MQTTManager: NSObject {
         variableHeader.append(contentsOf: [0x03, 0x84])
         
         var payload = Data()
-        payload.append(contentsOf: encodeString("stats-\(username)"))
-        payload.append(contentsOf: encodeString(username))
-        payload.append(contentsOf: encodeString(password))
+        payload.append(contentsOf: self.encodeString("stats-\(username)"))
+        payload.append(contentsOf: self.encodeString(username))
+        payload.append(contentsOf: self.encodeString(password))
         
         let remainingLength = variableHeader.count + payload.count
         packet.append(fixedHeaderByte)
-        packet.append(contentsOf: encodeRemainingLength(remainingLength))
+        packet.append(contentsOf: self.encodeRemainingLength(remainingLength))
         packet.append(variableHeader)
         packet.append(payload)
         
@@ -1247,12 +1434,12 @@ class MQTTManager: NSObject {
         let fixedHeaderByte = (MQTTPacketType.publish.rawValue << 4) | (retain ? 0x01 : 0x00)
         
         var variableHeader = Data()
-        variableHeader.append(contentsOf: encodeString(topic))
+        variableHeader.append(contentsOf: self.encodeString(topic))
         
         let remainingLength = variableHeader.count + payload.count
         
         packet.append(fixedHeaderByte)
-        packet.append(contentsOf: encodeRemainingLength(remainingLength))
+        packet.append(contentsOf: self.encodeRemainingLength(remainingLength))
         packet.append(variableHeader)
         packet.append(payload)
         
@@ -1270,13 +1457,13 @@ class MQTTManager: NSObject {
         variableHeader.append(contentsOf: [UInt8(packetId >> 8), UInt8(packetId & 0xFF)])
         
         var payload = Data()
-        payload.append(contentsOf: encodeString(topic))
+        payload.append(contentsOf: self.encodeString(topic))
         payload.append(0x00)
         
         let remainingLength = variableHeader.count + payload.count
         
         packet.append(fixedHeaderByte)
-        packet.append(contentsOf: encodeRemainingLength(remainingLength))
+        packet.append(contentsOf: self.encodeRemainingLength(remainingLength))
         packet.append(variableHeader)
         packet.append(payload)
         
@@ -1485,60 +1672,168 @@ extension MQTTManager: URLSessionWebSocketDelegate {
 
 // MARK: - Keychain
 
+// SSH enrollment and existing credentials use the file-based login keychain and its application ACLs.
+private protocol LoginKeychainAccess {
+    static func disableInteraction() throws
+    static func validate(_ ref: CFTypeRef) throws -> SecKeychainItem
+}
+
 enum RemoteKeychain {
-    private static let service: String = (Bundle.main.bundleIdentifier ?? "eu.exelban.Stats") + ".remote"
+    private static let service = (Bundle.main.bundleIdentifier ?? "eu.exelban.Stats") + ".remote"
+    private static let account = "credentials"
     
-    static func read(_ key: String) -> String? {
-        let query: [String: Any] = [
+    private static let access: LoginKeychainAccess.Type = RemoteKeychain.self
+    
+    static func disableEnrollmentPrompts() throws {
+        try self.access.disableInteraction()
+    }
+    
+    private static func query(_ account: String) -> [String: Any] {
+        [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: key,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne
+            kSecAttrService as String: self.service,
+            kSecAttrAccount as String: account
         ]
+    }
+    
+    private static func check(_ status: OSStatus) throws {
+        guard status == errSecSuccess else { throw NSError(domain: NSOSStatusErrorDomain, code: Int(status)) }
+    }
+    
+    private static func read(_ account: String) throws -> Data? {
+        var query = self.query(account)
+        query[kSecReturnData as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
         var item: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &item)
-        guard status == errSecSuccess, let data = item as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+        if status == errSecItemNotFound { return nil }
+        try self.check(status)
+        guard let data = item as? Data else { throw CocoaError(.fileReadCorruptFile) }
+        return data
     }
     
-    static func write(_ value: String, for key: String) {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: key
-        ]
-        
-        if value.isEmpty {
-            SecItemDelete(query as CFDictionary)
-            return
-        }
-        
-        let data = Data(value.utf8)
-        let attributes: [String: Any] = [
-            kSecValueData as String: data,
-            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        ]
-        
-        let status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
-        if status == errSecItemNotFound {
-            var addQuery = query
-            for (k, v) in attributes { addQuery[k] = v }
-            SecItemAdd(addQuery as CFDictionary, nil)
+    private static func add(_ data: Data, account: String) -> OSStatus {
+        var query = self.query(account)
+        query[kSecValueData as String] = data
+        return SecItemAdd(query as CFDictionary, nil)
+    }
+    
+    private static func remove(_ account: String) throws {
+        let status = SecItemDelete(self.query(account) as CFDictionary)
+        if status != errSecItemNotFound { try self.check(status) }
+    }
+    
+    private static func protectedItem() throws -> (reference: SecKeychainItem, data: Data)? {
+        let context = LAContext()
+        context.interactionNotAllowed = true
+        var query = self.query(self.account)
+        query[kSecReturnRef as String] = true
+        query[kSecReturnData as String] = true
+        query[kSecUseAuthenticationContext as String] = context
+        var result: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        if status == errSecItemNotFound { return nil }
+        try self.check(status)
+        guard let values = result as? [String: Any], let ref = values[kSecValueRef as String],
+              let data = values[kSecValueData as String] as? Data else { throw CocoaError(.fileReadCorruptFile) }
+        return (try self.access.validate(ref as CFTypeRef), data)
+    }
+    
+    static func store(_ tokens: TokenResponse) throws {
+        guard !tokens.access_token.isEmpty, !tokens.refresh_token.isEmpty else { throw CocoaError(.fileReadCorruptFile) }
+        let data = try JSONEncoder().encode(tokens)
+        let status = self.add(data, account: self.account)
+        if status == errSecDuplicateItem {
+            let attributes = [kSecValueData as String: data]
+            var items = self.query(self.account)
+            guard let item = try self.protectedItem() else { throw NSError(domain: NSOSStatusErrorDomain, code: Int(errSecItemNotFound)) }
+            items[kSecMatchItemList as String] = [item.reference]
+            try self.check(SecItemUpdate(items as CFDictionary, attributes as CFDictionary))
+        } else {
+            try self.check(status)
         }
     }
     
-    static func migrateFromUserDefaultsIfNeeded() {
+    static func credentials() throws -> TokenResponse? {
+        guard let data = try self.protectedItem()?.data else { return try self.migrate() }
+        let tokens = try JSONDecoder().decode(TokenResponse.self, from: data)
+        return tokens.access_token.isEmpty || tokens.refresh_token.isEmpty ? nil : tokens
+    }
+    
+    @discardableResult static func migrate() throws -> TokenResponse? {
         let defaults = UserDefaults.standard
-        let migratedKey = "remote_tokens_migrated_to_keychain"
-        if defaults.bool(forKey: migratedKey) { return }
-        
-        for key in ["access_token", "refresh_token"] {
-            if let legacy = defaults.string(forKey: key), !legacy.isEmpty {
-                write(legacy, for: key)
-                defaults.removeObject(forKey: key)
+        var stored = try self.protectedItem()?.data
+        if stored == nil {
+            func legacy(_ key: String) throws -> String {
+                if let data = try self.read(key) {
+                    guard let value = String(data: data, encoding: .utf8) else { throw CocoaError(.fileReadCorruptFile) }
+                    return value
+                }
+                return defaults.bool(forKey: "remote_tokens_migrated_to_keychain") ? "" : defaults.string(forKey: key) ?? ""
             }
+            let tokens = try TokenResponse(access_token: legacy("access_token"), refresh_token: legacy("refresh_token"))
+            guard !tokens.access_token.isEmpty || !tokens.refresh_token.isEmpty else { return nil }
+            let data = try JSONEncoder().encode(tokens)
+            // Adding a new item gives the signed app its own ACL. Updating an old item retains its CLI access.
+            let status = self.add(data, account: self.account)
+            if status != errSecDuplicateItem { try self.check(status) }
+            stored = try self.protectedItem()?.data
+            guard status == errSecDuplicateItem || stored == data else { throw CocoaError(.fileReadCorruptFile) }
         }
-        defaults.set(true, forKey: migratedKey)
+        guard let stored else { throw CocoaError(.fileReadCorruptFile) }
+        let tokens = try JSONDecoder().decode(TokenResponse.self, from: stored)
+        try self.clearLegacy()
+        return tokens.access_token.isEmpty || tokens.refresh_token.isEmpty ? nil : tokens
+    }
+    
+    private static func clearLegacy() throws {
+        for key in ["access_token", "refresh_token"] {
+            try self.remove(key)
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+        UserDefaults.standard.set(true, forKey: "remote_tokens_migrated_to_keychain")
+    }
+    
+    static func clear() throws {
+        try self.clearLegacy()
+        try self.remove(self.account)
+    }
+    
+    static func checkWritable() throws {
+        let account = "install_probe_\(UUID().uuidString)"
+        let probe = Data("probe".utf8)
+        try self.check(self.add(probe, account: account))
+        let result = Result { try self.read(account) }
+        try self.remove(account)
+        guard try result.get() == probe else { throw CocoaError(.fileReadCorruptFile) }
+    }
+}
+
+extension RemoteKeychain: LoginKeychainAccess {
+    @available(*, deprecated)
+    fileprivate static func disableInteraction() throws {
+        try self.check(SecKeychainSetUserInteractionAllowed(false))
+    }
+    
+    @available(*, deprecated)
+    fileprivate static func validate(_ ref: CFTypeRef) throws -> SecKeychainItem {
+        guard CFGetTypeID(ref) == SecKeychainItemGetTypeID() else { throw CocoaError(.fileReadCorruptFile) }
+        let item = ref as! SecKeychainItem
+        var access: SecAccess?
+        try self.check(SecKeychainItemCopyAccess(item, &access))
+        guard let access, let entries = SecAccessCopyMatchingACLList(access, kSecACLAuthorizationDecrypt) as? [SecACL],
+              entries.count == 1, let entry = entries.first,
+              (SecAccessCopyMatchingACLList(access, kSecACLAuthorizationAny) as? [SecACL])?.isEmpty != false else {
+            throw NSError(domain: NSOSStatusErrorDomain, code: Int(errSecAuthFailed))
+        }
+        var apps: CFArray?
+        var description: CFString?
+        var prompt = SecKeychainPromptSelector()
+        try self.check(SecACLCopyContents(entry, &apps, &description, &prompt))
+        // The noninteractive read above must succeed with a single trusted app.
+        guard let apps, CFArrayGetCount(apps) == 1 else {
+            throw NSError(domain: NSOSStatusErrorDomain, code: Int(errSecAuthFailed))
+        }
+        return item
     }
 }

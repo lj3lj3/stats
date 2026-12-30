@@ -88,6 +88,11 @@
 "Run" = "Kør"; // translategemma:4b
 "Stop" = "Stop";
 "Uninstall" = "Afinstaller"; // gemma4:31b
+"Uninstalling…" = "Afinstallerer…";
+"Could not confirm automatic fan control" = "Kunne ikke bekræfte, at blæserne styres automatisk";
+"Reopen Stats to retry the fan helper update." = "Åbn Stats igen for at prøve at opdatere blæserhjælperen igen.";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "Blæserne er muligvis stadig i manuel tilstand. Vil du fjerne blæserhjælperen alligevel?";
+"Could not uninstall fan helper" = "Kunne ikke afinstallere blæserhjælperen";
 "1 sec" = "1 sek"; // gemma4:31b
 "2 sec" = "2 sek"; // translategemma:4b
 "3 sec" = "3 sek"; // translategemma:4b
@@ -98,6 +103,9 @@
 "60 sec" = "60 sek"; // gemma4:31b
 "Eject" = "Udskub"; // qwen3.8:27b
 "Enable" = "Aktivér"; // qwen3.8:27b
+"History" = "Historik"; // gpt-6
+"Search" = "Søg"; // gpt-6
+"No results" = "Ingen resultater"; // gpt-6
 
 // Setup
 "Stats Setup" = "Stats opsætning";
@@ -178,6 +186,7 @@
 "Choose file" = "Vælg fil"; // translategemma:4b
 "Stress tests" = "Stresstests"; // gemma4:31b
 "Keep the menubar items position" = "Bevar positionen på menubarens elementer"; // qwen3.8:27b
+"Keep notifications after recovery" = "Behold meddelelser, når værdierne er normale igen";
 
 // Dashboard
 "Serial number" = "Serienummer";
@@ -248,6 +257,7 @@
 // Module Kit
 "Open module settings" = "Åben indstillinger for moduler";
 "Update interval" = "Opdateringsinterval";
+"Live" = "Live";
 "Usage history" = "Brugshistorik";
 "Details" = "Detaljer";
 "Top processes" = "Top processer";
@@ -277,8 +287,6 @@
 
 // CPU
 "CPU usage" = "CPU brug";
-"CPU temperature" = "CPU temperatur";
-"CPU frequency" = "CPU frekvens";
 "System" = "System";
 "User" = "Bruger";
 "Idle" = "Ikke i brug";
@@ -320,21 +328,14 @@
 "GPU utilization" = "GPU brugsniveau";
 "Model" = "Model";
 "Status" = "Status";
-"Utilization" = "Brugsniveau";
-"Renderer utilization" = "Renderudnyttelse";
-"Tiler utilization" = "Tilerudnyttelse";
 "GPU usage threshold" = "Grænseværdi for GPU brug";
 "GPU usage is" = "GPU brug er %0";
 "ANE utilization" = "ANE-udnyttelse"; // qwen3.8:27b
-"ANE utilization history" = "ANE-udnyttelsehistorik"; // qwen3.8:27b
-"FPS history" = "FPS-historik"; // qwen3.8:27b
-"GPU utilization history" = "GPU-udnyttelsesgradshistorik"; // qwen3.8:27b
 "Memory usage history" = "Historik over hukommelsesforbrug";
 
 // RAM
 "Memory usage" = "Hukommelse i brug";
 "Memory pressure" = "Hukommelsebelastning";
-"Total" = "Samlet"; // translategemma:4b
 "Used" = "Brugt";
 "App" = "App"; // gemma4:31b
 "Wired" = "Fastlåst"; // gemma4:31b
@@ -428,6 +429,8 @@
 "Public IP" = "Offentlig IP";
 "Local IP" = "Lokal IP";
 "Interface" = "Grænseflade"; // translategemma:4b
+"Up" = "Aktiveret";
+"Down" = "Deaktiveret";
 "Physical address" = "Fysisk adresse";
 "Refresh" = "Genopfrisk";
 "Network interface" = "Netværksinterface";
@@ -439,11 +442,14 @@
 "Reset data usage" = "Nulstil databrug";
 "VPN mode" = "VPN-tilstand";
 "Standard" = "Standard";
+"Wi-Fi standard" = "Wi-Fi-standard";
 "Security" = "Sikkerhed";
 "Channel" = "Kanal";
 "Autodetection" = "Automatisk";
 "Widget activation threshold" = "Grænseværdi for aktivering af widget";
 "Internet connection" = "Internetforbindelse";
+"Online" = "Online";
+"Offline" = "Offline";
 "Connectivity host" = "Host for forbindelse"; // translategemma:4b
 "Leave empty to disable the check" = "Lad feltet være tom for at deaktivere tjekket";
 "Connectivity history" = "Forbindelseshistorik";
@@ -453,6 +459,7 @@
 "Every 24 hours" = "Hver 24 timer";
 "Last reset" = "Sidste nulstilling %0 siden";
 "Latency" = "Forsinkelse"; // translategemma:4b
+"Jitter" = "Variation i latenstid";
 "Address" = "Adresse"; // translategemma:4b
 "WiFi network" = "WiFi-netværk"; // translategemma:4b
 "Local IP changed" = "Den lokale IP-adresse har ændret sig"; // translategemma:4b
@@ -466,6 +473,7 @@
 "Noise" = "Støj"; // qwen3.8:27b
 "Signal" = "Signal";
 "Speed" = "Hastighed"; // qwen3.8:27b
+"Link speed" = "Forbindelseshastighed";
 "Network interface changed" = "Netværksgrænseflade ændret"; // qwen3.8:27b
 "WiFi network changed" = "WiFi-netværk ændret"; // qwen3.8:27b
 "This will be visible in the text widget" = "Dette vil være synligt i tekstwidgeten"; // qwen3.8:27b
@@ -512,6 +520,7 @@
 "Bluetooth threshold" = "Bluetooth-tærskel"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "Ure";
 "Time zone" = "Tidszone";
 "Local" = "Lokalt";
 "Calendar" = "Kalender"; // translategemma:4b

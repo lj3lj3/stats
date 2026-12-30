@@ -88,6 +88,11 @@
 "Run" = "चलाएं"; // translategemma:4b
 "Stop" = "रोकें"; // gemma4:31b
 "Uninstall" = "अनइंस्टॉल करें"; // gemma4:31b
+"Uninstalling…" = "अनइंस्टॉल किया जा रहा है…";
+"Could not confirm automatic fan control" = "पंखों का नियंत्रण स्वचालित है या नहीं, इसकी पुष्टि नहीं हो सकी";
+"Reopen Stats to retry the fan helper update." = "फ़ैन सहायक को फिर से अपडेट करने के लिए Stats दोबारा खोलें।";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "पंखे अभी भी मैनुअल मोड में हो सकते हैं। फिर भी फैन हेल्पर हटाएँ?";
+"Could not uninstall fan helper" = "फैन हेल्पर को अनइंस्टॉल नहीं किया जा सका";
 "1 sec" = "1 सेकंड"; // translategemma:4b
 "2 sec" = "2 सेकंड"; // translategemma:4b
 "3 sec" = "3 सेकंड"; // translategemma:4b
@@ -98,6 +103,9 @@
 "60 sec" = "60 सेकंड"; // translategemma:4b
 "Eject" = "निकालें"; // qwen3.8:27b
 "Enable" = "सक्रिय करें"; // qwen3.8:27b
+"History" = "इतिहास"; // gpt-6
+"Search" = "खोजें"; // gpt-6
+"No results" = "कोई परिणाम नहीं मिला"; // gpt-6
 
 // Setup
 "Stats Setup" = "आँकड़े सेटअप";
@@ -178,6 +186,7 @@
 "Choose file" = "फ़ाइल चुनें"; // translategemma:4b
 "Stress tests" = "तनाव परीक्षण"; // translategemma:4b
 "Keep the menubar items position" = "मेनबार आइटमों की स्थिति बनाए रखें"; // qwen3.8:27b
+"Keep notifications after recovery" = "मान सामान्य होने के बाद भी सूचनाएँ रखें";
 
 // Dashboard
 "Serial number" = "सीरियल नंबर";
@@ -248,6 +257,7 @@
 // Module Kit
 "Open module settings" = "ओपन मॉड्यूल सेटिंग्स";
 "Update interval" = "अद्यतन अंतराल";
+"Live" = "लाइव";
 "Usage history" = "उपयोग इतिहास";
 "Details" = "विवरण";
 "Top processes" = "शीर्ष प्रक्रियाएं";
@@ -277,8 +287,6 @@
 
 // CPU
 "CPU usage" = "सीपीयू उपयोग";
-"CPU temperature" = "सीपीयू तापमान";
-"CPU frequency" = "सीपीयू आवृत्ति";
 "System" = "सिस्टम";
 "User" = "उपयोगकर्ता";
 "Idle" = "निष्क्रिय";
@@ -320,21 +328,14 @@
 "GPU utilization" = "जीपीयू उपयोग";
 "Model" = "मॉडल";
 "Status" = "स्थिति";
-"Utilization" = "उपयोग";
-"Renderer utilization" = "रेंडर उपयोग";
-"Tiler utilization" = "टाइलर उपयोग";
 "GPU usage threshold" = "जीपीयू उपयोग सीमा";
 "GPU usage is" = "जीपीयू उपयोग %0 है";
 "ANE utilization" = "ANE उपयोग"; // qwen3.8:27b
-"ANE utilization history" = "ANE उपयोग इतिहास"; // qwen3.8:27b
-"FPS history" = "FPS इतिहास"; // qwen3.8:27b
-"GPU utilization history" = "GPU उपयोग इतिहास"; // qwen3.8:27b
 "Memory usage history" = "मेमोरी उपयोग इतिहास";
 
 // RAM
 "Memory usage" = "मेमोरी उपयोग";
 "Memory pressure" = "स्मृति दबाव";
-"Total" = "कुल";
 "Used" = "प्रयुक्त";
 "App" = "ऐप";
 "Wired" = "वायर्ड";
@@ -428,6 +429,8 @@
 "Public IP" = "सार्वजनिक आईपी";
 "Local IP" = "स्थानीय आईपी";
 "Interface" = "इंटरफ़ेस";
+"Up" = "सक्षम";
+"Down" = "अक्षम";
 "Physical address" = "भौतिक पता";
 "Refresh" = "ताज़ा करें";
 "Network interface" = "नेटवर्क इंटरफ़ेस";
@@ -439,11 +442,14 @@
 "Reset data usage" = "डेटा उपयोग रीसेट करें";
 "VPN mode" = "वीपीएन मोड";
 "Standard" = "मानक";
+"Wi-Fi standard" = "वाई-फ़ाई मानक";
 "Security" = "सुरक्षा";
 "Channel" = "चैनल";
 "Autodetection" = "ऑटोडिटेक्शन";
 "Widget activation threshold" = "विजेट सक्रियण सीमा";
 "Internet connection" = "इंटरनेट कनेक्शन";
+"Online" = "ऑनलाइन";
+"Offline" = "ऑफ़लाइन";
 "Connectivity host" = "कनेक्टिविटी होस्ट (आईसीएमपी)";
 "Leave empty to disable the check" = "चेक को अक्षम करने के लिए खाली छोड़ दें";
 "Connectivity history" = "कनेक्टिविटी इतिहास";
@@ -453,6 +459,7 @@
 "Every 24 hours" = "हर 24 घंटे";
 "Last reset" = "अंतिम रीसेट %0 पहले";
 "Latency" = "विलंबता"; // gemma4:31b
+"Jitter" = "जिटर";
 "Address" = "पता"; // translategemma:4b
 "WiFi network" = "WiFi नेटवर्क"; // gemma4:31b
 "Local IP changed" = "स्थानीय IP बदल गया है"; // gemma4:31b
@@ -466,6 +473,7 @@
 "Noise" = "शोर"; // qwen3.8:27b
 "Signal" = "सिग्नल"; // qwen3.8:27b
 "Speed" = "गति"; // qwen3.8:27b
+"Link speed" = "लिंक की गति";
 "Network interface changed" = "नेटवर्क इंटरफ़ेस बदला"; // qwen3.8:27b
 "WiFi network changed" = "WiFi नेटवर्क बदला"; // qwen3.8:27b
 "This will be visible in the text widget" = "यह टेक्स्ट विजेट में दिखाई देगा"; // qwen3.8:27b
@@ -512,6 +520,7 @@
 "Bluetooth threshold" = "Bluetooth सीमा"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "घड़ियाँ";
 "Time zone" = "समय क्षेत्र";
 "Local" = "स्थानीय";
 "Calendar" = "कैलेंडर"; // translategemma:4b

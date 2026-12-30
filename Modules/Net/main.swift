@@ -75,9 +75,10 @@ enum WiFiLocationAuthorization: String, Codable {
     case notDetermined, denied, authorized
 }
 
-public struct Network_Usage: Codable, RemoteType {
+public struct Network_Usage: Codable, RemoteType, HistoryValues {
     var bandwidth: Bandwidth = Bandwidth()
     var total: Bandwidth = Bandwidth()
+    var lastReset: Date? = Date()
     
     var laddr: Network_addr = Network_addr() // local ip
     var raddr: Network_addr = Network_addr() // remote ip
@@ -90,6 +91,10 @@ public struct Network_Usage: Codable, RemoteType {
     
     var wifiDetails: Network_wifi = Network_wifi()
     var wifiLocationAuthorization: WiFiLocationAuthorization?
+    
+    public var historyValues: [String: Double] {
+        ["upload": Double(self.bandwidth.upload), "download": Double(self.bandwidth.download)]
+    }
     
     mutating func reset() {
         self.bandwidth = Bandwidth()
@@ -187,17 +192,19 @@ public class Network: Module {
         )
         guard self.available else { return }
         
-        self.usageReader = UsageReader(.network) { [weak self] value in
-            self?.usageCallback(value)
+        self.usageReader = UsageReader(.network, history: true) { [weak self] value in
+            guard let self, var value else { return }
+            // The reader replays its saved snapshot during initialization.
+            if self.usageReader == nil { value.bandwidth = Bandwidth() }
+            self.usageCallback(value)
         }
         self.popupView.locationPermissionAction = { [weak self] in
             self?.usageReader?.requestWiFiLocationAuthorization()
         }
         self.processReader = ProcessReader(.network) { [weak self] value in
-            if let list = value {
-                self?.popupView.processCallback(list)
-                self?.previewView.processCallback(list)
-            }
+            guard let self, self.processReader != nil, let list = value else { return }
+            self.popupView.processCallback(list)
+            self.previewView.processCallback(list)
         }
         self.connectivityReader = ConnectivityReader(.network) { [weak self] value in
             self?.connectivityCallback(value)
@@ -220,6 +227,7 @@ public class Network: Module {
             self?.setUsageReset()
         }
         self.settingsView.connectivityHostCallback = { [weak self] isDisabled in
+            self?.connectivityReader?.closeConn()
             if isDisabled {
                 self?.popupView.resetConnectivityView()
                 self?.connectivityCallback(Network_Connectivity(status: false))
@@ -315,7 +323,7 @@ public class Network: Module {
                         default: return
                         }
                     case "$status":
-                        replacement = localizedString(value.status ? "UP" : "DOWN")
+                        replacement = localizedString(value.status ? "Online" : "Offline")
                     case "$upload":
                         switch pair.value {
                         case "total": replacement = Units(bytes: value.total.upload).getReadableMemory()
@@ -331,7 +339,7 @@ public class Network: Module {
                     case "$icmp":
                         guard let connectivity = self.connectivityReader?.value else { return }
                         switch pair.value {
-                        case "status": replacement = localizedString(connectivity.status ? "UP" : "DOWN")
+                        case "status": replacement = localizedString(connectivity.status ? "Online" : "Offline")
                         case "latency": replacement = "\(Int(connectivity.latency)) ms"
                         default: return
                         }

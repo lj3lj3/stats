@@ -88,6 +88,11 @@
 "Run" = "Suorita"; // gemma4:31b
 "Stop" = "Pysäytä"; // translategemma:4b
 "Uninstall" = "Poista asennus"; // translategemma:4b
+"Uninstalling…" = "Poistetaan asennusta…";
+"Could not confirm automatic fan control" = "Tuulettimien automaattista ohjausta ei voitu vahvistaa";
+"Reopen Stats to retry the fan helper update." = "Avaa Stats uudelleen, jotta tuuletinavustajan päivitystä yritetään uudelleen.";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "Tuulettimet saattavat edelleen olla käsiohjauksessa. Poistetaanko tuuletinavustaja silti?";
+"Could not uninstall fan helper" = "Tuuletinavustajaa ei voitu poistaa";
 "1 sec" = "1 sek"; // gemma4:31b
 "2 sec" = "2 s"; // gemma4:31b
 "3 sec" = "3 s"; // gemma4:31b
@@ -98,6 +103,9 @@
 "60 sec" = "60 sek"; // gemma4:31b
 "Eject" = "Poista"; // qwen3.8:27b
 "Enable" = "Ota käyttöön"; // qwen3.8:27b
+"History" = "Historia"; // gpt-6
+"Search" = "Hae"; // gpt-6
+"No results" = "Ei tuloksia"; // gpt-6
 
 // Setup
 "Stats Setup" = "Stats asennus";
@@ -178,6 +186,7 @@
 "Choose file" = "Valitse tiedosto"; // translategemma:4b
 "Stress tests" = "Stressitestit"; // translategemma:4b
 "Keep the menubar items position" = "Säilytä valikkopalkin kohtien sijainti"; // qwen3.8:27b
+"Keep notifications after recovery" = "Säilytä ilmoitukset, kun arvot palaavat normaaleiksi";
 
 // Dashboard
 "Serial number" = "Sarjanumero";
@@ -248,6 +257,7 @@
 // Module Kit
 "Open module settings" = "Avaa moduulin asetukset";
 "Update interval" = "Päivitysväli";
+"Live" = "Reaaliajassa";
 "Usage history" = "Käytön historia";
 "Details" = "Tiedot";
 "Top processes" = "Eniten kuormittavat prosessit";
@@ -277,8 +287,6 @@
 
 // CPU
 "CPU usage" = "Suorittimen käyttö";
-"CPU temperature" = "Suorittimen lämpötila";
-"CPU frequency" = "Suorittimen taajuus";
 "System" = "Järjestelmä";
 "User" = "Käyttäjä";
 "Idle" = "Lepotila";
@@ -320,21 +328,14 @@
 "GPU utilization" = "GPU:n käyttö";
 "Model" = "Malli";
 "Status" = "Tila";
-"Utilization" = "Käyttöaste";
-"Renderer utilization" = "Renderöinnin käyttöaste";
-"Tiler utilization" = "Tilerin käyttöaste";
 "GPU usage threshold" = "GPU:n käytön raja";
 "GPU usage is" = "GPU:n käyttö on %0";
 "ANE utilization" = "ANE-käyttöaste"; // qwen3.8:27b
-"ANE utilization history" = "ANE:n käyttöhistoria"; // qwen3.8:27b
-"FPS history" = "FPS-historia"; // qwen3.8:27b
-"GPU utilization history" = "GPU-käyttöhistoria"; // qwen3.8:27b
 "Memory usage history" = "Muistin käytön historia";
 
 // RAM
 "Memory usage" = "Muistin käyttö";
 "Memory pressure" = "Muistipaine";
-"Total" = "Kokonaismäärä";
 "Used" = "Käytetty";
 "App" = "Sovellus";
 "Wired" = "Sidottu";
@@ -428,6 +429,8 @@
 "Public IP" = "Julkinen IP";
 "Local IP" = "Paikallinen IP";
 "Interface" = "Liitäntä";
+"Up" = "Käytössä";
+"Down" = "Pois käytöstä";
 "Physical address" = "Fyysinen osoite";
 "Refresh" = "Päivitä";
 "Network interface" = "Verkkoliitäntä";
@@ -439,11 +442,14 @@
 "Reset data usage" = "Nollaa tiedonsiirto";
 "VPN mode" = "VPN-tila";
 "Standard" = "Standardi";
+"Wi-Fi standard" = "Wi-Fi-standardi";
 "Security" = "Turvallisuus";
 "Channel" = "Kanava";
 "Autodetection" = "Automaattinen tunnistus";
 "Widget activation threshold" = "Widgetin aktivoinnin raja";
 "Internet connection" = "Internet-yhteys";
+"Online" = "Verkossa";
+"Offline" = "Ei verkossa";
 "Connectivity host" = "Yhteyden isäntä";
 "Leave empty to disable the check" = "Jätä tyhjäksi poistaaksesi tarkistuksen käytöstä";
 "Connectivity history" = "Yhteyshistoria";
@@ -453,6 +459,7 @@
 "Every 24 hours" = "Joka 24. tunti";
 "Last reset" = "Viimeksi nollattu %0 sitten";
 "Latency" = "Viive";
+"Jitter" = "Viiveen vaihtelu";
 "Address" = "Osoite"; // translategemma:4b
 "WiFi network" = "WiFi-verkko"; // gemma4:31b
 "Local IP changed" = "Paikallinen IP-osoite on muuttunut"; // translategemma:4b
@@ -466,6 +473,7 @@
 "Noise" = "Melu"; // qwen3.8:27b
 "Signal" = "Signaali"; // qwen3.8:27b
 "Speed" = "Nopeus"; // qwen3.8:27b
+"Link speed" = "Yhteysnopeus";
 "Network interface changed" = "Verkkoliitäntä muuttui"; // qwen3.8:27b
 "WiFi network changed" = "WiFi-verkko muuttui"; // qwen3.8:27b
 "This will be visible in the text widget" = "Tämä näkyy tekstiwidgetissa"; // qwen3.8:27b
@@ -512,6 +520,7 @@
 "Bluetooth threshold" = "Bluetooth-kynnysarvo"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "Kellot";
 "Time zone" = "Aikavyöhyke";
 "Local" = "Paikallinen";
 "Calendar" = "Kalenteri";

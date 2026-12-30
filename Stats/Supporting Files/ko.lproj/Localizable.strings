@@ -88,6 +88,11 @@
 "Run" = "실행"; // translategemma:4b
 "Stop" = "중지"; // translategemma:4b
 "Uninstall" = "제거"; // translategemma:4b
+"Uninstalling…" = "제거 중…";
+"Could not confirm automatic fan control" = "팬이 자동으로 제어되는지 확인할 수 없습니다";
+"Reopen Stats to retry the fan helper update." = "Stats를 다시 열어 팬 도우미 업데이트를 다시 시도하세요.";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "팬이 아직 수동 모드일 수 있습니다. 그래도 팬 헬퍼를 제거하시겠습니까?";
+"Could not uninstall fan helper" = "팬 헬퍼를 제거할 수 없습니다";
 "1 sec" = "1초";
 "2 sec" = "2초";
 "3 sec" = "3초";
@@ -98,6 +103,9 @@
 "60 sec" = "60초";
 "Eject" = "추출"; // qwen3.8:27b
 "Enable" = "사용"; // qwen3.8:27b
+"History" = "기록"; // gpt-6
+"Search" = "검색"; // gpt-6
+"No results" = "검색 결과 없음"; // gpt-6
 
 // Setup
 "Stats Setup" = "Stats 설정";
@@ -178,6 +186,7 @@
 "Choose file" = "파일 선택";
 "Stress tests" = "스트레스 테스트 진행하기";
 "Keep the menubar items position" = "메뉴바 항목 위치 유지"; // qwen3.8:27b
+"Keep notifications after recovery" = "값이 정상으로 돌아온 후에도 알림 유지";
 
 // Dashboard
 "Serial number" = "일련 번호";
@@ -212,7 +221,7 @@
 "Gradient fill" = "그라데이션 채우기";
 "Colorize value" = "값 색상화";
 "Additional information" = "추가 정보";
-"Base" = "단위";
+"Base" = "속도 표시 기준";
 "Display mode" = "표기 방식";
 "One row" = "한 줄";
 "Two rows" = "두 줄";
@@ -248,6 +257,7 @@
 // Module Kit
 "Open module settings" = "모듈 설정 열기";
 "Update interval" = "업데이트 주기";
+"Live" = "실시간";
 "Usage history" = "사용 기록";
 "Details" = "세부 사항";
 "Top processes" = "상위 프로세스";
@@ -277,8 +287,6 @@
 
 // CPU
 "CPU usage" = "CPU 사용량";
-"CPU temperature" = "CPU 온도";
-"CPU frequency" = "CPU 주파수";
 "System" = "시스템";
 "User" = "사용자";
 "Idle" = "대기";
@@ -320,21 +328,14 @@
 "GPU utilization" = "GPU 사용률";
 "Model" = "모델";
 "Status" = "상태";
-"Utilization" = "사용률";
-"Renderer utilization" = "렌더 사용률";
-"Tiler utilization" = "타일 사용률";
 "GPU usage threshold" = "GPU 사용량 임계값";
 "GPU usage is" = "GPU 사용량 %0";
 "ANE utilization" = "ANE 사용률"; // qwen3.8:27b
-"ANE utilization history" = "ANE 사용률 이력"; // qwen3.8:27b
-"FPS history" = "FPS 이력"; // qwen3.8:27b
-"GPU utilization history" = "GPU 사용률 이력"; // qwen3.8:27b
 "Memory usage history" = "메모리 사용 기록";
 
 // RAM
 "Memory usage" = "메모리 사용량";
 "Memory pressure" = "메모리 부하";
-"Total" = "전체";
 "Used" = "사용";
 "App" = "앱";
 "Wired" = "와이어드";
@@ -428,6 +429,8 @@
 "Public IP" = "공개 IP";
 "Local IP" = "로컬 IP";
 "Interface" = "인터페이스";
+"Up" = "활성화";
+"Down" = "비활성화";
 "Physical address" = "MAC 주소";
 "Refresh" = "새로고침";
 "Network interface" = "네트워크 인터페이스";
@@ -439,11 +442,14 @@
 "Reset data usage" = "데이터 사용량 재설정";
 "VPN mode" = "VPN 모드";
 "Standard" = "표준";
+"Wi-Fi standard" = "Wi-Fi 표준";
 "Security" = "보안";
 "Channel" = "채널";
 "Autodetection" = "자동 감지";
 "Widget activation threshold" = "위젯 활성화 임계값";
 "Internet connection" = "인터넷 연결";
+"Online" = "온라인";
+"Offline" = "오프라인";
 "Connectivity host" = "연결성 확인 호스트";
 "Leave empty to disable the check" = "연결성 확인을 비활성화하려면 이 란을 비워 두세요";
 "Connectivity history" = "연결성 기록";
@@ -453,6 +459,7 @@
 "Every 24 hours" = "24시간마다";
 "Last reset" = "마지막 초기화 이후 %0 경과";
 "Latency" = "레이턴시";
+"Jitter" = "지터";
 "Address" = "주소"; // translategemma:4b
 "WiFi network" = "WiFi 네트워크";
 "Local IP changed" = "로컬 IP가 변경되었습니다"; // gemma4:31b
@@ -463,9 +470,10 @@
 "Internet connection established" = "인터넷 연결이 설정되었습니다"; // gemma4:31b
 "Show country code instead of emoji" = "이모티콘 대신 국가 코드 표시하기";
 "DNS Server" = "DNS 서버"; // qwen3.8:27b
-"Noise" = "소음"; // qwen3.8:27b
+"Noise" = "잡음";
 "Signal" = "신호"; // qwen3.8:27b
 "Speed" = "속도"; // qwen3.8:27b
+"Link speed" = "링크 속도";
 "Network interface changed" = "네트워크 인터페이스가 변경됨"; // qwen3.8:27b
 "WiFi network changed" = "WiFi 네트워크가 변경됨"; // qwen3.8:27b
 "This will be visible in the text widget" = "이것은 텍스트 위젯에 표시됩니다"; // qwen3.8:27b
@@ -480,7 +488,7 @@
 "Cycles" = "사이클";
 "Temperature" = "온도";
 "Power adapter" = "전원 어댑터";
-"Power" = "전원";
+"Power" = "전력";
 "Is charging" = "충전 중";
 "Time to discharge" = "방전 시간";
 "Time to charge" = "충전 시간";
@@ -512,6 +520,7 @@
 "Bluetooth threshold" = "Bluetooth 임계값"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "시계";
 "Time zone" = "시간대";
 "Local" = "현지 시각";
 "Calendar" = "캘린더"; // gemma4:31b

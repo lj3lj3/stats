@@ -24,6 +24,7 @@ internal class Preview: PreviewWrapper {
     private var circle: PieChartView? = nil
     private var bar: BarChartView? = nil
     private var chart: NetworkChartView? = nil
+    private var historyControl: PreviewHistoryControl? = nil
     
     private var usedField: NSTextField? = nil
     private var freeField: NSTextField? = nil
@@ -71,7 +72,7 @@ internal class Preview: PreviewWrapper {
     private var bsdNameValueField: ValueField?
     private var encryptedValueField: ValueField?
     private var writableValueField: ValueField?
-
+    
     private var smartTotalReadValueField: ValueField?
     private var smartTotalWrittenValueField: ValueField?
     private var temperatureValueField: ValueField?
@@ -104,14 +105,22 @@ internal class Preview: PreviewWrapper {
         self.addArrangedSubview(allDisks)
         self.allDisks = allDisks
         
-        self.addArrangedSubview(PreferencesSection(title: localizedString("Read / Write history"), [self.historyView()]))
+        self.historyControl = PreviewHistoryControl(self.module, reader: ActivityReader.self) { [weak self] history in
+            guard let self else { return }
+            let id = self.latestActivity?.uuid ?? self.main?.id ?? ""
+            self.chart?.setHistory(history, upload: "\(id).write", download: "\(id).read")
+        }
+        self.addArrangedSubview(PreferencesSection(title: localizedString("Read / Write history"), accessory: self.historyControl, [self.historyView()]))
         
         let splitView = NSStackView()
         splitView.orientation = .horizontal
         splitView.distribution = .fillEqually
         splitView.alignment = .top
-        splitView.addArrangedSubview(PreferencesSection(title: localizedString("Details"), [self.detailsView()]))
-        splitView.addArrangedSubview(PreferencesSection(title: "SMART", [self.smartView()]))
+        let details = self.detailsView()
+        let smart = self.smartView()
+        splitView.addArrangedSubview(PreferencesSection(title: localizedString("Details"), [details]))
+        splitView.addArrangedSubview(PreferencesSection(title: "SMART", [smart]))
+        details.heightAnchor.constraint(equalTo: smart.heightAnchor).isActive = true
         
         self.addArrangedSubview(splitView)
         
@@ -130,6 +139,7 @@ internal class Preview: PreviewWrapper {
         self.circle = nil
         self.bar = nil
         self.chart = nil
+        self.historyControl = nil
         self.usedField = nil
         self.freeField = nil
         self.readState = nil
@@ -178,7 +188,7 @@ internal class Preview: PreviewWrapper {
         view.distribution = .fill
         view.orientation = .horizontal
         view.translatesAutoresizingMaskIntoConstraints = false
-        view.heightAnchor.constraint(equalToConstant: 90).isActive = true
+        view.heightAnchor.constraint(equalToConstant: 100).isActive = true
         view.edgeInsets = NSEdgeInsets(
             top: Constants.Settings.margin,
             left: Constants.Settings.margin,
@@ -229,8 +239,7 @@ internal class Preview: PreviewWrapper {
                 nameField.title = nameValue
                 nameField.cell?.truncatesLastVisibleLine = true
                 
-                let fileSystemField = LabelField("\(fileSystemValue) · \(sizeValue)")
-                fileSystemField.textColor = .tertiaryLabelColor
+                let fileSystemField = LabelField("\(fileSystemValue) · \(sizeValue)", size: 11)
                 
                 let activity: NSStackView = NSStackView()
                 activity.distribution = .fill
@@ -264,7 +273,7 @@ internal class Preview: PreviewWrapper {
                 return view
             }()
             
-            let bar = BarChartView(size: 11, horizontal: true)
+            let bar = BarChartView(size: 9, horizontal: true)
             self.bar = bar
             
             let levels = NSStackView()
@@ -308,7 +317,7 @@ internal class Preview: PreviewWrapper {
     private func detailsView() -> NSView {
         let view = NSStackView()
         view.orientation = .vertical
-        view.distribution = .fillEqually
+        view.distribution = .gravityAreas
         view.spacing = 2
         
         self.readSpeedValueField = previewRow(view, color: self.readColor, title: "\(localizedString("Read")):", value: "0 KB/s")
@@ -327,7 +336,7 @@ internal class Preview: PreviewWrapper {
     private func smartView() -> NSView {
         let view = NSStackView()
         view.orientation = .vertical
-        view.distribution = .fillEqually
+        view.distribution = .gravityAreas
         view.spacing = 2
         
         self.smartTotalReadValueField = previewRow(view, title: "\(localizedString("Total read")):", value: "0 KB")
@@ -560,7 +569,9 @@ internal class Preview: PreviewWrapper {
         let date = Date()
         DispatchQueue.main.async(execute: {
             guard let update = value.first(where: { $0.uuid == self.main?.id }) ?? value.first(where: { $0.root }) else { return }
+            let changed = self.latestActivity?.uuid != update.uuid
             self.latestActivity = update
+            self.historyControl?.updateHistory(refresh: changed)
             self.chartHistory.append(upload: Double(update.activity.write), download: Double(update.activity.read), at: date)
             self.chart?.historyUpdated()
             guard self.contentLoaded else { return }
@@ -606,10 +617,10 @@ internal class DiskRow {
     private let capacityView: NSStackView = NSStackView()
     private let fileSystemField: NSTextField
     private let ejectButton: NSButton = NSButton()
-
+    
     private let uri: URL?
     private let finder: URL?
-
+    
     public var cells: [NSView] { [self.nameField, self.capacityView, self.fileSystemField, self.ejectButton] }
     
     init(_ drive: drive) {

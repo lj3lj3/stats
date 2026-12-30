@@ -88,6 +88,11 @@
 "Run" = "Execută"; // gemma4:31b
 "Stop" = "Oprire"; // gemma4:31b
 "Uninstall" = "Dezinstalează"; // gemma4:31b
+"Uninstalling…" = "Se dezinstalează…";
+"Could not confirm automatic fan control" = "Nu s-a putut confirma controlul automat al ventilatoarelor";
+"Reopen Stats to retry the fan helper update." = "Redeschideți Stats pentru a reîncerca actualizarea asistentului pentru ventilatoare.";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "Este posibil ca ventilatoarele să fie încă în modul manual. Eliminați totuși asistentul pentru ventilator?";
+"Could not uninstall fan helper" = "Nu s-a putut dezinstala asistentul pentru ventilator";
 "1 sec" = "1 secundă"; // translategemma:4b
 "2 sec" = "2 secunde"; // translategemma:4b
 "3 sec" = "3 secunde"; // translategemma:4b
@@ -98,6 +103,9 @@
 "60 sec" = "60 secunde"; // translategemma:4b
 "Eject" = "Ejectare"; // qwen3.8:27b
 "Enable" = "Activează"; // qwen3.8:27b
+"History" = "Istoric"; // gpt-6
+"Search" = "Caută"; // gpt-6
+"No results" = "Niciun rezultat"; // gpt-6
 
 // Setup
 "Stats Setup" = "Configurare Stats"; // gemma4:31b
@@ -178,6 +186,7 @@
 "Choose file" = "Alegeți fișierul"; // gemma4:31b
 "Stress tests" = "Teste de stres"; // translategemma:4b
 "Keep the menubar items position" = "Păstrează poziția elementelor din bara de meniu"; // qwen3.8:27b
+"Keep notifications after recovery" = "Păstrează notificările când valorile revin la normal";
 
 // Dashboard
 "Serial number" = "Număr de serie";
@@ -248,6 +257,7 @@
 // Module Kit
 "Open module settings" = "Deschide setările modulului";
 "Update interval" = "Intervalul de actualizare";
+"Live" = "În timp real";
 "Usage history" = "Istoricul de folosință";
 "Details" = "Detalii";
 "Top processes" = "Procesele de vârf";
@@ -277,8 +287,6 @@
 
 // CPU
 "CPU usage" = "Utilizarea procesorului";
-"CPU temperature" = "Temperatura procesorului";
-"CPU frequency" = "Frecvența procesorului";
 "System" = "Sistem";
 "User" = "Utilizator";
 "Idle" = "Inactiv";
@@ -320,21 +328,14 @@
 "GPU utilization" = "Utilizarea plăcii video";
 "Model" = "Modelul";
 "Status" = "Statutul";
-"Utilization" = "Gradul de utilizare";
-"Renderer utilization" = "Utilizare render"; // gemma4:31b
-"Tiler utilization" = "Utilizare tiler"; // gemma4:31b
 "GPU usage threshold" = "Prag de utilizare GPU"; // gemma4:31b
 "GPU usage is" = "Utilizarea GPU este %0"; // gemma4:31b
 "ANE utilization" = "Utilizare ANE"; // qwen3.8:27b
-"ANE utilization history" = "Istoricul utilizării ANE"; // qwen3.8:27b
-"FPS history" = "Istoric FPS"; // qwen3.8:27b
-"GPU utilization history" = "Istoricul utilizării GPU"; // qwen3.8:27b
 "Memory usage history" = "Istoricul utilizării memoriei";
 
 // RAM
 "Memory usage" = "Memoria folosită";
 "Memory pressure" = "Presiunea memoriei";
-"Total" = "Total";
 "Used" = "Folosit";
 "App" = "Aplicația";
 "Wired" = "Fixat";
@@ -428,6 +429,8 @@
 "Public IP" = "Adresa de IP publică";
 "Local IP" = "Adresa de IP locală";
 "Interface" = "Interfață";
+"Up" = "Activată";
+"Down" = "Dezactivată";
 "Physical address" = "Adresa fizică";
 "Refresh" = "Actualizare"; // gemma4:31b
 "Network interface" = "Interfața rețelei";
@@ -439,11 +442,14 @@
 "Reset data usage" = "Resetează consumul de date"; // translategemma:4b
 "VPN mode" = "Mod VPN"; // translategemma:4b
 "Standard" = "Standard";
+"Wi-Fi standard" = "Standard Wi-Fi";
 "Security" = "Securitate"; // translategemma:4b
 "Channel" = "Canal"; // translategemma:4b
 "Autodetection" = "Autodetectare"; // gemma4:31b
 "Widget activation threshold" = "Prag de activare widget"; // gemma4:31b
 "Internet connection" = "Conexiune la internet"; // translategemma:4b
+"Online" = "Online";
+"Offline" = "Offline";
 "Connectivity host" = "Host de conectivitate"; // gemma4:31b
 "Leave empty to disable the check" = "Lăsați gol pentru a dezactiva verificarea"; // gemma4:31b
 "Connectivity history" = "Istoricul conectivității"; // gemma4:31b
@@ -453,6 +459,7 @@
 "Every 24 hours" = "La fiecare 24 de ore"; // translategemma:4b
 "Last reset" = "Ultima resetare acum %0"; // gemma4:31b
 "Latency" = "Latență"; // translategemma:4b
+"Jitter" = "Variația latenței";
 "Address" = "Adresă"; // translategemma:4b
 "WiFi network" = "Rețea WiFi"; // gemma4:31b
 "Local IP changed" = "IP-ul local s-a modificat"; // gemma4:31b
@@ -466,6 +473,7 @@
 "Noise" = "Zgomot"; // qwen3.8:27b
 "Signal" = "Semnal"; // qwen3.8:27b
 "Speed" = "Viteză"; // qwen3.8:27b
+"Link speed" = "Viteza conexiunii";
 "Network interface changed" = "Interfața de rețea modificată"; // qwen3.8:27b
 "WiFi network changed" = "Rețea WiFi schimbată"; // qwen3.8:27b
 "This will be visible in the text widget" = "Acesta va fi vizibil în widgetul de text"; // qwen3.8:27b
@@ -512,6 +520,7 @@
 "Bluetooth threshold" = "Prag Bluetooth"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "Ceasuri";
 "Time zone" = "Fus orar"; // translategemma:4b
 "Local" = "Local";
 "Calendar" = "Calendar";

@@ -88,6 +88,11 @@
 "Run" = "Executar"; // translategemma:4b
 "Stop" = "Aturar"; // gemma4:31b
 "Uninstall" = "Desinstal·lar"; // translategemma:4b
+"Uninstalling…" = "S’està desinstal·lant…";
+"Could not confirm automatic fan control" = "No s’ha pogut confirmar el control automàtic dels ventiladors";
+"Reopen Stats to retry the fan helper update." = "Torna a obrir Stats per tornar a provar d’actualitzar l’assistent dels ventiladors.";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "Pot ser que els ventiladors encara estiguin en mode manual. Vols desinstal·lar l’ajudant del ventilador igualment?";
+"Could not uninstall fan helper" = "No s’ha pogut desinstal·lar l’ajudant del ventilador";
 "1 sec" = "1 s"; // gemma4:31b
 "2 sec" = "2 seg"; // gemma4:31b
 "3 sec" = "3 s"; // gemma4:31b
@@ -98,6 +103,9 @@
 "60 sec" = "60 seg"; // gemma4:31b
 "Eject" = "Ejectar"; // qwen3.8:27b
 "Enable" = "Activa"; // qwen3.8:27b
+"History" = "Historial"; // gpt-6
+"Search" = "Cerca"; // gpt-6
+"No results" = "Cap resultat"; // gpt-6
 
 // Setup
 "Stats Setup" = "Configuració de Stats";
@@ -178,6 +186,7 @@
 "Choose file" = "Tria el fitxer"; // gemma4:31b
 "Stress tests" = "Proves d'estress"; // gemma4:31b
 "Keep the menubar items position" = "Mantenir la posició dels elements de la barra de menús"; // qwen3.8:27b
+"Keep notifications after recovery" = "Conservar les notificacions quan els valors tornin a la normalitat";
 
 // Dashboard
 "Serial number" = "Número de sèrie";
@@ -248,6 +257,7 @@
 // Module Kit
 "Open module settings" = "Obre la configuració del mòdul";
 "Update interval" = "Freqüència de refresc";
+"Live" = "En directe";
 "Usage history" = "Historial d'ús";
 "Details" = "Detalls";
 "Top processes" = "Processos principals";
@@ -277,8 +287,6 @@
 
 // CPU
 "CPU usage" = "Ús de la CPU";
-"CPU temperature" = "Temperatura de la CPU";
-"CPU frequency" = "Freqüència de la CPU";
 "System" = "Sistema";
 "User" = "Usuari";
 "Idle" = "Inactiu";
@@ -320,21 +328,14 @@
 "GPU utilization" = "Ús de la GPU";
 "Model" = "Model";
 "Status" = "Estat";
-"Utilization" = "Ús";
-"Renderer utilization" = "Utilització del Render";
-"Tiler utilization" = "Utilització del Tiler";
 "GPU usage threshold" = "Límit d'ús de la GPU";
 "GPU usage is" = "L'ús de la GPU és %0";
 "ANE utilization" = "Utilització de l'ANE"; // qwen3.8:27b
-"ANE utilization history" = "Historial d'ús de l'ANE"; // qwen3.8:27b
-"FPS history" = "Historial de FPS"; // qwen3.8:27b
-"GPU utilization history" = "Historial d'ús de la GPU"; // qwen3.8:27b
 "Memory usage history" = "Historial d’ús de la memòria";
 
 // RAM
 "Memory usage" = "Ús de la memòria";
 "Memory pressure" = "Pressió de la memòria";
-"Total" = "Total";
 "Used" = "Usada";
 "App" = "Aplicació";
 "Wired" = "Física";
@@ -428,6 +429,8 @@
 "Public IP" = "IP Pública";
 "Local IP" = "IP Local";
 "Interface" = "Interfície";
+"Up" = "Activada";
+"Down" = "Desactivada";
 "Physical address" = "Direcció física";
 "Refresh" = "Actualitza";
 "Network interface" = "Interfície de xarxa";
@@ -439,11 +442,14 @@
 "Reset data usage" = "Reinicia l'ús de dades";
 "VPN mode" = "Mode VPN";
 "Standard" = "Estàndar";
+"Wi-Fi standard" = "Estàndard Wi-Fi";
 "Security" = "Seguretat";
 "Channel" = "Canal";
 "Autodetection" = "Autodetecció";
 "Widget activation threshold" = "Límit d'activació del giny";
 "Internet connection" = "Connexió a internet";
+"Online" = "En línia";
+"Offline" = "Fora de línia";
 "Connectivity host" = "Connectivitat host";
 "Leave empty to disable the check" = "Deixa en blanc per desactivar la comprovació";
 "Connectivity history" = "Historial de connectivitat";
@@ -453,6 +459,7 @@
 "Every 24 hours" = "Cada 24 hores";
 "Last reset" = "L'últim reinici va ser fa %0";
 "Latency" = "Latència";
+"Jitter" = "Variació de latència";
 "Address" = "Adreça"; // translategemma:4b
 "WiFi network" = "Xarxa WiFi"; // gemma4:31b
 "Local IP changed" = "L'IP local ha canviat"; // gemma4:31b
@@ -466,6 +473,7 @@
 "Noise" = "Soroll"; // qwen3.8:27b
 "Signal" = "Senyal"; // qwen3.8:27b
 "Speed" = "Velocitat"; // qwen3.8:27b
+"Link speed" = "Velocitat de l’enllaç";
 "Network interface changed" = "Interfície de xarxa canviada"; // qwen3.8:27b
 "WiFi network changed" = "Xarxa Wi-Fi canviada"; // qwen3.8:27b
 "This will be visible in the text widget" = "Això serà visible al widget de text"; // qwen3.8:27b
@@ -512,6 +520,7 @@
 "Bluetooth threshold" = "Llindar de Bluetooth"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "Rellotges";
 "Time zone" = "Zona horària";
 "Local" = "Local";
 "Calendar" = "Calendari";

@@ -88,6 +88,11 @@
 "Run" = "Spustit"; // translategemma:4b
 "Stop" = "Zastavit"; // gemma4:31b
 "Uninstall" = "Odinstalovat"; // translategemma:4b
+"Uninstalling…" = "Probíhá odinstalace…";
+"Could not confirm automatic fan control" = "Nepodařilo se ověřit automatické řízení ventilátorů";
+"Reopen Stats to retry the fan helper update." = "Znovu otevřete Stats. Tím se znovu spustí aktualizace pomocníka pro ovládání ventilátorů.";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "Ventilátory mohou být stále v ručním režimu. Přesto odebrat pomocnou aplikaci pro ovládání ventilátorů?";
+"Could not uninstall fan helper" = "Pomocnou aplikaci pro ovládání ventilátorů se nepodařilo odinstalovat";
 "1 sec" = "1 sek"; // gemma4:31b
 "2 sec" = "2 sek"; // gemma4:31b
 "3 sec" = "3 sek"; // gemma4:31b
@@ -98,6 +103,9 @@
 "60 sec" = "60 sek"; // gemma4:31b
 "Eject" = "Vyhodit"; // qwen3.8:27b
 "Enable" = "Povolit"; // qwen3.8:27b
+"History" = "Historie"; // gpt-6
+"Search" = "Hledat"; // gpt-6
+"No results" = "Žádné výsledky"; // gpt-6
 
 // Setup
 "Stats Setup" = "Nastavení Stats";
@@ -178,6 +186,7 @@
 "Choose file" = "Vybrat soubor"; // gemma4:31b
 "Stress tests" = "Stresové testy"; // gemma4:31b
 "Keep the menubar items position" = "Zachovat pozici položek lišty menu"; // qwen3.8:27b
+"Keep notifications after recovery" = "Zachovat oznámení po návratu hodnot do normálu";
 
 // Dashboard
 "Serial number" = "Sériové číslo";
@@ -248,6 +257,7 @@
 // Module Kit
 "Open module settings" = "Otevřít nastavení modulu";
 "Update interval" = "Interval aktualizace";
+"Live" = "Živě";
 "Usage history" = "Historie použití";
 "Details" = "Detaily";
 "Top processes" = "Nejaktivnější procesy";
@@ -277,8 +287,6 @@
 
 // CPU
 "CPU usage" = "Použití CPU";
-"CPU temperature" = "Teplota CPU";
-"CPU frequency" = "Frekvence CPU";
 "System" = "Systém";
 "User" = "Uživatel";
 "Idle" = "Nečinný";
@@ -320,21 +328,14 @@
 "GPU utilization" = "Využití GPU";
 "Model" = "Model";
 "Status" = "Stav"; // translategemma:4b
-"Utilization" = "Využití";
-"Renderer utilization" = "Využití vykreslování";
-"Tiler utilization" = "Využití tilingu";
 "GPU usage threshold" = "Prahová hodnota využití GPU";
 "GPU usage is" = "Využití GPU je %0";
 "ANE utilization" = "Využití ANE"; // qwen3.8:27b
-"ANE utilization history" = "Historie využití ANE"; // qwen3.8:27b
-"FPS history" = "Historie FPS"; // qwen3.8:27b
-"GPU utilization history" = "Historie využití GPU"; // qwen3.8:27b
 "Memory usage history" = "Historie využití paměti";
 
 // RAM
 "Memory usage" = "Využití paměti";
 "Memory pressure" = "Zatížení paměti";
-"Total" = "Celkem";
 "Used" = "Využitá";
 "App" = "Aplikační";
 "Wired" = "Pevná";
@@ -428,6 +429,8 @@
 "Public IP" = "Veřejná IP";
 "Local IP" = "Místní IP";
 "Interface" = "Rozhraní";
+"Up" = "Zapnuto";
+"Down" = "Vypnuto";
 "Physical address" = "Fyzická adresa";
 "Refresh" = "Obnovit";
 "Network interface" = "Síťové rozhraní";
@@ -439,11 +442,14 @@
 "Reset data usage" = "Resetovat využití dat";
 "VPN mode" = "VPN režim";
 "Standard" = "Standardní"; // gemma4:31b-it-qat
+"Wi-Fi standard" = "Standard Wi-Fi";
 "Security" = "Zabezpečení";
 "Channel" = "Kanál";
 "Autodetection" = "Automatická detekce";
 "Widget activation threshold" = "Práh aktivace widgetu";
 "Internet connection" = "Připojení k internetu";
+"Online" = "Online";
+"Offline" = "Offline";
 "Connectivity host" = "Hostitel připojení";
 "Leave empty to disable the check" = "Pro vypnutí kontroly ponechte prázdné pole";
 "Connectivity history" = "Historie konektivity"; // gemma4:31b
@@ -453,6 +459,7 @@
 "Every 24 hours" = "Každých 24 hodin"; // translategemma:4b
 "Last reset" = "Poslední reset před %0"; // gemma4:31b
 "Latency" = "Latence"; // translategemma:4b
+"Jitter" = "Kolísání latence";
 "Address" = "Adresa"; // translategemma:4b
 "WiFi network" = "Síť WiFi"; // gemma4:31b
 "Local IP changed" = "Lokální IP se změnila"; // gemma4:31b
@@ -466,6 +473,7 @@
 "Noise" = "Hluk"; // qwen3.8:27b
 "Signal" = "Signál"; // qwen3.8:27b
 "Speed" = "Rychlost"; // qwen3.8:27b
+"Link speed" = "Rychlost spojení";
 "Network interface changed" = "Síťové rozhraní změněno"; // qwen3.8:27b
 "WiFi network changed" = "Síť WiFi změněna"; // qwen3.8:27b
 "This will be visible in the text widget" = "Toto bude vidět v textovém widgetu"; // qwen3.8:27b
@@ -512,6 +520,7 @@
 "Bluetooth threshold" = "Prahová hodnota Bluetooth"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "Hodiny";
 "Time zone" = "Časové pásmo"; // gemma4:31b
 "Local" = "Lokální"; // gemma4:31b
 "Calendar" = "Kalendář"; // translategemma:4b

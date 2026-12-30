@@ -88,6 +88,11 @@
 "Run" = "実行"; // gemma4:31b
 "Stop" = "停止"; // translategemma:4b
 "Uninstall" = "アンインストール"; // translategemma:4b
+"Uninstalling…" = "アンインストール中…";
+"Could not confirm automatic fan control" = "ファンが自動制御になっていることを確認できませんでした";
+"Reopen Stats to retry the fan helper update." = "Statsをもう一度開き、ファンヘルパーのアップデートを再試行してください。";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "ファンがまだ手動モードになっている可能性があります。それでもファンヘルパーを削除しますか？";
+"Could not uninstall fan helper" = "ファンヘルパーをアンインストールできませんでした";
 "1 sec" = "1秒"; // gemma4:31b
 "2 sec" = "2秒"; // translategemma:4b
 "3 sec" = "3秒"; // translategemma:4b
@@ -98,6 +103,9 @@
 "60 sec" = "60秒"; // translategemma:4b
 "Eject" = "取り外す"; // qwen3.8:27b
 "Enable" = "有効にする"; // qwen3.8:27b
+"History" = "履歴"; // gpt-6
+"Search" = "検索"; // gpt-6
+"No results" = "結果がありません"; // gpt-6
 
 // Setup
 "Stats Setup" = "Stats セットアップ";
@@ -178,6 +186,7 @@
 "Choose file" = "ファイルを選択"; // gemma4:31b
 "Stress tests" = "ストレステスト"; // translategemma:4b
 "Keep the menubar items position" = "メニューバー項目の位置を保持する"; // qwen3.8:27b
+"Keep notifications after recovery" = "値が正常に戻った後も通知を残す";
 
 // Dashboard
 "Serial number" = "シリアル番号";
@@ -248,6 +257,7 @@
 // Module Kit
 "Open module settings" = "このモジュールの設定を開く";
 "Update interval" = "更新間隔";
+"Live" = "リアルタイム";
 "Usage history" = "履歴";
 "Details" = "詳細";
 "Top processes" = "上位のプロセス";
@@ -277,8 +287,6 @@
 
 // CPU
 "CPU usage" = "CPU 使用率";
-"CPU temperature" = "CPU 温度";
-"CPU frequency" = "CPU 周波数";
 "System" = "システム";
 "User" = "ユーザー";
 "Idle" = "アイドル";
@@ -320,21 +328,14 @@
 "GPU utilization" = "GPU 使用率";
 "Model" = "モデル";
 "Status" = "状態";
-"Utilization" = "使用率";
-"Renderer utilization" = "レンダリング使用率";
-"Tiler utilization" = "Tiler 使用率";
 "GPU usage threshold" = "GPU使用率のしきい値"; // gemma4:31b
 "GPU usage is" = "GPU使用率は%0です"; // gemma4:31b
 "ANE utilization" = "ANE 使用率"; // qwen3.8:27b
-"ANE utilization history" = "ANE 使用率の履歴"; // qwen3.8:27b
-"FPS history" = "FPS履歴"; // qwen3.8:27b
-"GPU utilization history" = "GPU使用率の履歴"; // qwen3.8:27b
 "Memory usage history" = "メモリ使用量の履歴";
 
 // RAM
 "Memory usage" = "メモリ使用率";
 "Memory pressure" = "メモリ負荷";
-"Total" = "合計";
 "Used" = "使用済みメモリ";
 "App" = "アプリメモリ";
 "Wired" = "確保されているメモリ";
@@ -428,6 +429,8 @@
 "Public IP" = "パブリック IP";
 "Local IP" = "ローカル IP";
 "Interface" = "インターフェイス";
+"Up" = "有効";
+"Down" = "無効";
 "Physical address" = "MAC アドレス";
 "Refresh" = "更新";
 "Network interface" = "インターフェイス";
@@ -439,11 +442,14 @@
 "Reset data usage" = "データ使用履歴をリセット";
 "VPN mode" = "VPN モード";
 "Standard" = "標準"; // translategemma:4b
+"Wi-Fi standard" = "Wi-Fi規格";
 "Security" = "セキュリティ"; // translategemma:4b
 "Channel" = "チャンネル"; // translategemma:4b
 "Autodetection" = "自動検出"; // translategemma:4b
 "Widget activation threshold" = "ウィジェットの有効化しきい値"; // gemma4:31b
 "Internet connection" = "インターネット接続"; // translategemma:4b
+"Online" = "オンライン";
+"Offline" = "オフライン";
 "Connectivity host" = "接続ホスト"; // translategemma:4b
 "Leave empty to disable the check" = "空欄のままにするとチェックが無効になります"; // gemma4:31b
 "Connectivity history" = "接続履歴"; // translategemma:4b
@@ -453,6 +459,7 @@
 "Every 24 hours" = "24時間ごと"; // gemma4:31b
 "Last reset" = "最終リセット %0 前"; // gemma4:31b
 "Latency" = "レイテンシ"; // gemma4:31b
+"Jitter" = "ジッター";
 "Address" = "アドレス";
 "WiFi network" = "WiFiネットワーク"; // gemma4:31b
 "Local IP changed" = "ローカルIPが変更されました"; // gemma4:31b
@@ -466,6 +473,7 @@
 "Noise" = "ノイズ"; // qwen3.8:27b
 "Signal" = "シグナル"; // qwen3.8:27b
 "Speed" = "速度"; // qwen3.8:27b
+"Link speed" = "リンク速度";
 "Network interface changed" = "ネットワークインターフェースが変更されました"; // qwen3.8:27b
 "WiFi network changed" = "WiFiネットワークが変更されました"; // qwen3.8:27b
 "This will be visible in the text widget" = "これはテキストウィジェットに表示されます"; // qwen3.8:27b
@@ -512,6 +520,7 @@
 "Bluetooth threshold" = "ブルートゥース閾値"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "時計";
 "Time zone" = "タイムゾーン"; // translategemma:4b
 "Local" = "ローカル";
 "Calendar" = "カレンダー"; // translategemma:4b

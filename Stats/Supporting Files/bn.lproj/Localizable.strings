@@ -88,6 +88,11 @@
 "Run" = "চালু করুন";
 "Stop" = "থামান";
 "Uninstall" = "আনইনস্টল করুন";
+"Uninstalling…" = "আনইনস্টল করা হচ্ছে…";
+"Could not confirm automatic fan control" = "ফ্যানের নিয়ন্ত্রণ স্বয়ংক্রিয় কি না তা নিশ্চিত করা যায়নি";
+"Reopen Stats to retry the fan helper update." = "ফ্যান সহায়ক আপডেট করার জন্য আবার চেষ্টা করতে Stats আবার খুলুন।";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "ফ্যানগুলো এখনও ম্যানুয়াল মোডে থাকতে পারে। তবুও কি ফ্যান হেল্পারটি সরিয়ে ফেলবেন?";
+"Could not uninstall fan helper" = "ফ্যান হেল্পারটি আনইনস্টল করা যায়নি";
 "1 sec" = "1 সেকেন্ড";
 "2 sec" = "2 সেকেন্ড";
 "3 sec" = "3 সেকেন্ড";
@@ -98,6 +103,9 @@
 "60 sec" = "60 সেকেন্ড";
 "Eject" = "বের করুন"; // qwen3.8:27b
 "Enable" = "সক্রিয় করুন"; // qwen3.8:27b
+"History" = "ইতিহাস"; // gpt-6
+"Search" = "খুঁজুন"; // gpt-6
+"No results" = "কোনো ফলাফল নেই"; // gpt-6
 
 // Setup
 "Stats Setup" = "Stats সেটআপ";
@@ -178,6 +186,7 @@
 "Choose file" = "ফাইল নির্বাচন করুন";
 "Stress tests" = "স্ট্রেস টেস্ট";
 "Keep the menubar items position" = "মেনুবার আইটেমগুলোর অবস্থান রক্ষা করুন"; // qwen3.8:27b
+"Keep notifications after recovery" = "মান স্বাভাবিক হলে বিজ্ঞপ্তিগুলো রেখে দিন";
 
 // Dashboard
 "Serial number" = "ক্রমিক নম্বর";
@@ -248,6 +257,7 @@
 // Module Kit
 "Open module settings" = "মডিউল সেটিংস খুলুন";
 "Update interval" = "আপডেটের ব্যবধান";
+"Live" = "লাইভ";
 "Usage history" = "ব্যবহারের ইতিহাস";
 "Details" = "বিস্তারিত";
 "Top processes" = "শীর্ষ প্রসেস";
@@ -277,8 +287,6 @@
 
 // CPU
 "CPU usage" = "CPU ব্যবহার";
-"CPU temperature" = "CPU তাপমাত্রা";
-"CPU frequency" = "CPU ফ্রিকোয়েন্সি";
 "System" = "সিস্টেম";
 "User" = "ব্যবহারকারী";
 "Idle" = "নিষ্ক্রিয়";
@@ -320,21 +328,14 @@
 "GPU utilization" = "GPU ব্যবহার";
 "Model" = "মডেল";
 "Status" = "অবস্থা";
-"Utilization" = "ব্যবহার";
-"Renderer utilization" = "রেন্ডার ব্যবহার";
-"Tiler utilization" = "টাইলার ব্যবহার";
 "GPU usage threshold" = "GPU ব্যবহারের সীমা";
 "GPU usage is" = "GPU ব্যবহার %0";
 "ANE utilization" = "ANE ব্যবহার"; // qwen3.8:27b
-"ANE utilization history" = "ANE ব্যবহারের ইতিহাস"; // qwen3.8:27b
-"FPS history" = "FPS ইতিহাস"; // qwen3.8:27b
-"GPU utilization history" = "GPU ব্যবহারের ইতিহাস"; // qwen3.8:27b
 "Memory usage history" = "মেমোরি ব্যবহারের ইতিহাস";
 
 // RAM
 "Memory usage" = "মেমোরি ব্যবহার";
 "Memory pressure" = "মেমোরি চাপ";
-"Total" = "মোট";
 "Used" = "ব্যবহৃত";
 "App" = "অ্যাপ";
 "Wired" = "ওয়্যার্ড";
@@ -428,6 +429,8 @@
 "Public IP" = "পাবলিক IP";
 "Local IP" = "স্থানীয় IP";
 "Interface" = "ইন্টারফেস";
+"Up" = "সক্রিয়";
+"Down" = "নিষ্ক্রিয়";
 "Physical address" = "ভৌত ঠিকানা";
 "Refresh" = "রিফ্রেশ করুন";
 "Network interface" = "নেটওয়ার্ক ইন্টারফেস";
@@ -439,11 +442,14 @@
 "Reset data usage" = "ডেটা ব্যবহার রিসেট করুন";
 "VPN mode" = "VPN মোড";
 "Standard" = "স্ট্যান্ডার্ড";
+"Wi-Fi standard" = "ওয়াই-ফাই মান";
 "Security" = "নিরাপত্তা";
 "Channel" = "চ্যানেল";
 "Autodetection" = "স্বয়ংক্রিয় শনাক্তকরণ";
 "Widget activation threshold" = "উইজেট সক্রিয়করণ সীমা";
 "Internet connection" = "ইন্টারনেট সংযোগ";
+"Online" = "অনলাইন";
+"Offline" = "অফলাইন";
 "Connectivity host" = "সংযোগ হোস্ট";
 "Leave empty to disable the check" = "পরীক্ষা নিষ্ক্রিয় করতে খালি রাখুন";
 "Connectivity history" = "সংযোগ ইতিহাস";
@@ -453,6 +459,7 @@
 "Every 24 hours" = "প্রতি 24 ঘণ্টায়";
 "Last reset" = "শেষ রিসেট %0 আগে";
 "Latency" = "লেটেন্সি";
+"Jitter" = "জিটার";
 "Address" = "ঠিকানা";
 "WiFi network" = "WiFi নেটওয়ার্ক";
 "Local IP changed" = "স্থানীয় IP পরিবর্তিত হয়েছে";
@@ -466,6 +473,7 @@
 "Noise" = "শব্দ"; // qwen3.8:27b
 "Signal" = "সিগন্যাল"; // qwen3.8:27b
 "Speed" = "গতি"; // qwen3.8:27b
+"Link speed" = "লিংকের গতি";
 "Network interface changed" = "নেটওয়ার্ক ইন্টারফেস পরিবর্তিত হয়েছে"; // qwen3.8:27b
 "WiFi network changed" = "WiFi নেটওয়ার্ক পরিবর্তিত হয়েছে"; // qwen3.8:27b
 "This will be visible in the text widget" = "এটি টেক্সট উইজেটে দৃশ্যমান হবে"; // qwen3.8:27b
@@ -512,6 +520,7 @@
 "Bluetooth threshold" = "Bluetooth সীমা"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "ঘড়ি";
 "Time zone" = "সময় অঞ্চল";
 "Local" = "স্থানীয়";
 "Calendar" = "ক্যালেন্ডার";

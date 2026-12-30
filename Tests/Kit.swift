@@ -40,6 +40,64 @@ class KitTests: XCTestCase {
         XCTAssertFalse(isNewestVersion(currentVersion: "", latestVersion: ""))
     }
     
+    func testProcessList_truncatedUTF8() throws {
+        let arguments = ["42 龙猫云-官\\346\\226 12.5\n43 Usługa 10.0\n"]
+        XCTAssertNil(process(path: "/usr/bin/printf", arguments: arguments))
+        let output = processList(path: "/usr/bin/printf", arguments: arguments)
+        XCTAssertEqual(output, "42 龙猫云-官\u{FFFD} 12.5\n43 Usługa 10.0\n")
+    }
+    
+    func testProcessList_truncatedUTF8WithTimeout() throws {
+        let arguments = ["龙猫云-官\\346\\226.42,100,200\nSafari.43,300,400\n"]
+        XCTAssertNil(process(path: "/usr/bin/printf", arguments: arguments, timeout: 5))
+        let output = processList(path: "/usr/bin/printf", arguments: arguments, timeout: 5)
+        XCTAssertEqual(output, "龙猫云-官\u{FFFD}.42,100,200\nSafari.43,300,400\n")
+    }
+    
+    func testProcess_emptyOutput() throws {
+        XCTAssertNil(process(path: "/usr/bin/printf", arguments: [""]))
+        XCTAssertNil(processList(path: "/usr/bin/printf", arguments: [""]))
+        XCTAssertNil(process(path: "/usr/bin/printf", arguments: [""], timeout: 5))
+        XCTAssertNil(processList(path: "/usr/bin/printf", arguments: [""], timeout: 5))
+    }
+    
+    func testProcess_closesOutputPipes() throws {
+        func pipeCount() -> Int {
+            var info = stat()
+            return (0..<getdtablesize()).count { fd in
+                fstat(fd, &info) == 0 && (info.st_mode & S_IFMT) == S_IFIFO
+            }
+        }
+        
+        let before = pipeCount()
+        let iterations = 10
+        for _ in 0..<iterations {
+            XCTAssertEqual(process(path: "/usr/bin/printf", arguments: ["ok"]), "ok")
+            XCTAssertNil(processList(path: "/usr/bin/printf", arguments: [""]))
+            XCTAssertNil(process(path: "/nonexistent", arguments: []))
+        }
+        // Other readers in the test host can open pipes during the loop.
+        XCTAssertLessThan(pipeCount() - before, iterations)
+    }
+    
+    func testProcess_environment() throws {
+        let environment = ["STATS_TEST": "Usługa"]
+        XCTAssertEqual(process(path: "/usr/bin/printenv", arguments: ["STATS_TEST"], environment: environment, timeout: 5), "Usługa\n")
+    }
+    
+    func testProcessList_timeout() throws {
+        let arguments = ["-c", "printf partial && exec /bin/sleep 5"]
+        XCTAssertNil(processList(path: "/bin/sh", arguments: arguments, timeout: 1))
+    }
+    
+    func testTextWidgetParseText_overlappingVariables() throws {
+        XCTAssertEqual(TextWidget.parseText("$upload $upload.total").map { $0.value }, ["total", ""])
+        XCTAssertEqual(TextWidget.parseText("$download $download.total").map { $0.value }, ["total", ""])
+        XCTAssertEqual(TextWidget.parseText("$addr.public $addr.publicV6").map { $0.value }, ["publicV6", "public"])
+        XCTAssertEqual(TextWidget.parseText("$wifi.channel $wifi.channelWidth").map { $0.value }, ["channelWidth", "channel"])
+        XCTAssertEqual(TextWidget.parseText("$upload.total $upload").map { $0.value }, ["total", ""])
+    }
+    
     func testUnitsGetReadableSpeed_byte() throws {
         XCTAssertEqual(Units(bytes: 0).getReadableSpeed(base: .byte), "0 KB/s")
         XCTAssertEqual(Units(bytes: 999).getReadableSpeed(base: .byte), "0 KB/s")

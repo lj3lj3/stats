@@ -88,6 +88,11 @@
 "Run" = "运行";
 "Stop" = "停止";
 "Uninstall" = "卸载";
+"Uninstalling…" = "正在卸载…";
+"Could not confirm automatic fan control" = "无法确认风扇是否处于自动控制模式";
+"Reopen Stats to retry the fan helper update." = "请再次打开 Stats，以重试更新风扇助手。";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "风扇可能仍处于手动模式。仍要移除风扇控制程序吗？";
+"Could not uninstall fan helper" = "无法卸载风扇控制程序";
 "1 sec" = "1 秒";
 "2 sec" = "2 秒";
 "3 sec" = "3 秒";
@@ -98,6 +103,9 @@
 "60 sec" = "60 秒";
 "Eject" = "弹出"; // qwen3.8:27b
 "Enable" = "启用"; // qwen3.8:27b
+"History" = "历史记录"; // gpt-6
+"Search" = "搜索"; // gpt-6
+"No results" = "无结果"; // gpt-6
 
 // Setup
 "Stats Setup" = "Stats设置";
@@ -178,12 +186,13 @@
 "Choose file" = "选择文件";
 "Stress tests" = "压力测试";
 "Keep the menubar items position" = "保持菜单栏项目的位置"; // qwen3.8:27b
+"Keep notifications after recovery" = "数值恢复正常后保留通知";
 
 // Dashboard
 "Serial number" = "序列号";
 "Model identifier" = "机型标识符";
 "Production year" = "生产年份";
-"Uptime" = "启动时间";
+"Uptime" = "开机时长";
 "Number of cores" = "%0 核心";
 "Number of threads" = "%0 线程";
 "Number of e-cores" = "%0 能效核心";
@@ -248,6 +257,7 @@
 // Module Kit
 "Open module settings" = "打开模块设置";
 "Update interval" = "更新间隔";
+"Live" = "实时";
 "Usage history" = "负载历史";
 "Details" = "详细信息";
 "Top processes" = "高占用进程";
@@ -277,8 +287,6 @@
 
 // CPU
 "CPU usage" = "CPU占用";
-"CPU temperature" = "CPU温度";
-"CPU frequency" = "CPU频率";
 "System" = "系统";
 "User" = "用户";
 "Idle" = "闲置";
@@ -320,21 +328,14 @@
 "GPU utilization" = "GPU利用率";
 "Model" = "型号";
 "Status" = "状态";
-"Utilization" = "利用率";
-"Renderer utilization" = "渲染利用率";
-"Tiler utilization" = "Tiler利用率";
 "GPU usage threshold" = "GPU占用阈值";
 "GPU usage is" = "GPU利用率是 %0";
 "ANE utilization" = "ANE 利用率"; // qwen3.8:27b
-"ANE utilization history" = "ANE 利用率历史"; // qwen3.8:27b
-"FPS history" = "FPS 历史"; // qwen3.8:27b
-"GPU utilization history" = "GPU 使用率历史"; // qwen3.8:27b
 "Memory usage history" = "内存使用历史";
 
 // RAM
 "Memory usage" = "内存占用";
 "Memory pressure" = "内存压力";
-"Total" = "共计";
 "Used" = "已用";
 "App" = "App内存";
 "Wired" = "联动内存";
@@ -428,6 +429,8 @@
 "Public IP" = "公网IP";
 "Local IP" = "本地IP";
 "Interface" = "接口";
+"Up" = "已启用";
+"Down" = "已停用";
 "Physical address" = "物理地址";
 "Refresh" = "刷新";
 "Network interface" = "网络接口";
@@ -439,11 +442,14 @@
 "Reset data usage" = "重置用量";
 "VPN mode" = "VPN 模式";
 "Standard" = "标准";
+"Wi-Fi standard" = "Wi-Fi 标准";
 "Security" = "安全";
 "Channel" = "频道";
 "Autodetection" = "自动检测";
 "Widget activation threshold" = "小组件激活阈值";
 "Internet connection" = "网络连接状态";
+"Online" = "在线";
+"Offline" = "离线";
 "Connectivity host" = "连接 Host";
 "Leave empty to disable the check" = "不在该选项内输入以禁用检查";
 "Connectivity history" = "连接历史";
@@ -453,6 +459,7 @@
 "Every 24 hours" = "每24小时";
 "Last reset" = "上次重置于 %0 之前";
 "Latency" = "延迟";
+"Jitter" = "抖动";
 "Address" = "地址";
 "WiFi network" = "WiFi网络";
 "Local IP changed" = "本地IP已变更";
@@ -466,6 +473,7 @@
 "Noise" = "噪声"; // qwen3.8:27b
 "Signal" = "信号"; // qwen3.8:27b
 "Speed" = "速度"; // qwen3.8:27b
+"Link speed" = "链路速度";
 "Network interface changed" = "网络接口已更改"; // qwen3.8:27b
 "WiFi network changed" = "WiFi 网络已更改"; // qwen3.8:27b
 "This will be visible in the text widget" = "这将在文本小部件中可见"; // qwen3.8:27b
@@ -512,6 +520,7 @@
 "Bluetooth threshold" = "Bluetooth 阈值"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "时钟";
 "Time zone" = "时区";
 "Local" = "本地";
 "Calendar" = "日历";

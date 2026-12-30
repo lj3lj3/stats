@@ -88,6 +88,11 @@
 "Run" = "Zaženi"; // gemma4:31b
 "Stop" = "Ustavi"; // gemma4:31b
 "Uninstall" = "Odstrani";
+"Uninstalling…" = "Odstranjevanje…";
+"Could not confirm automatic fan control" = "Samodejnega krmiljenja ventilatorjev ni bilo mogoče potrditi";
+"Reopen Stats to retry the fan helper update." = "Znova odprite Stats, da znova poskusite posodobiti pomočnika za ventilatorje.";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "Ventilatorji so morda še vedno v ročnem načinu. Ali želite pomočnika za ventilatorje vseeno odstraniti?";
+"Could not uninstall fan helper" = "Pomočnika za ventilatorje ni bilo mogoče odstraniti";
 "1 sec" = "1 sek"; // gemma4:31b
 "2 sec" = "2 sek"; // gemma4:31b
 "3 sec" = "3 sek"; // gemma4:31b
@@ -98,6 +103,9 @@
 "60 sec" = "60 sek"; // gemma4:31b
 "Eject" = "Izvrzi";
 "Enable" = "Omogoči"; // qwen3.8:27b
+"History" = "Zgodovina"; // gpt-6
+"Search" = "Išči"; // gpt-6
+"No results" = "Ni rezultatov"; // gpt-6
 
 // Setup
 "Stats Setup" = "Stats konfigurator";
@@ -178,6 +186,7 @@
 "Choose file" = "Izberi datoteko"; // gemma4:31b
 "Stress tests" = "Stresni testi"; // gemma4:31b
 "Keep the menubar items position" = "Ohrani položaj elementov vrstice menija"; // qwen3.8:27b
+"Keep notifications after recovery" = "Ohrani obvestila, ko se vrednosti vrnejo v normalno območje";
 
 // Dashboard
 "Serial number" = "Serijska številka";
@@ -248,6 +257,7 @@
 // Module Kit
 "Open module settings" = "Odpri nastavitve modula";
 "Update interval" = "Interval posodabljanja";
+"Live" = "V živo";
 "Usage history" = "Zgodovina uporabe";
 "Details" = "Podrobnosti";
 "Top processes" = "Najaktivnejši procesi";
@@ -277,8 +287,6 @@
 
 // CPU
 "CPU usage" = "CPU poraba";
-"CPU temperature" = "CPU temperatura";
-"CPU frequency" = "CPU frekvenca";
 "System" = "Sistem";
 "User" = "Uporabnik";
 "Idle" = "Brez dela";
@@ -320,21 +328,14 @@
 "GPU utilization" = "Uporaba GPU";
 "Model" = "Model";
 "Status" = "Stanje";
-"Utilization" = "Uporaba";
-"Renderer utilization" = "Izkoriščanje renderja";
-"Tiler utilization" = "Uporaba ploščic";
 "GPU usage threshold" = "Prag uporabe GPU";
 "GPU usage is" = "Uporaba GPU je %0";
 "ANE utilization" = "Izkoriščenost ANE"; // qwen3.8:27b
-"ANE utilization history" = "Zgodovina izrabe ANE"; // qwen3.8:27b
-"FPS history" = "Zgodovina FPS"; // qwen3.8:27b
-"GPU utilization history" = "Zgodovina izkoriščenosti GPU"; // qwen3.8:27b
 "Memory usage history" = "Zgodovina uporabe pomnilnika";
 
 // RAM
 "Memory usage" = "Poraba pomnilnika";
 "Memory pressure" = "Pritisk pomnilnika";
-"Total" = "Skupno";
 "Used" = "Porabljen";
 "App" = "Aplikacije";
 "Wired" = "Zaklenjen";
@@ -428,6 +429,8 @@
 "Public IP" = "Javni IP";
 "Local IP" = "Lokalni IP";
 "Interface" = "Vmesnik";
+"Up" = "Vklopljen";
+"Down" = "Izklopljen";
 "Physical address" = "Fizični naslov";
 "Refresh" = "Osveži";
 "Network interface" = "Mrežni vmesnik";
@@ -439,11 +442,14 @@
 "Reset data usage" = "Ponastavi porabo podatkov";
 "VPN mode" = "VPN način";
 "Standard" = "Standardno"; // qwen3.8:27b
+"Wi-Fi standard" = "Standard Wi-Fi";
 "Security" = "Varnost";
 "Channel" = "Kanal";
 "Autodetection" = "Samodejna zaznava";
 "Widget activation threshold" = "Prag aktiviranja pripomočka";
 "Internet connection" = "Internetna povezava";
+"Online" = "Povezano";
+"Offline" = "Brez povezave";
 "Connectivity host" = "Gostitelj za preverjanje povezljivosti";
 "Leave empty to disable the check" = "Pusti prazno, če želiš onemogočiti preverjanje povezljivosti";
 "Connectivity history" = "Zgodovina povezljivosti";
@@ -453,6 +459,7 @@
 "Every 24 hours" = "Vsakih 24 ur";
 "Last reset" = "Zadnja ponastavitev pred %0";
 "Latency" = "Zakasnitev";
+"Jitter" = "Nihanje zakasnitve";
 "Address" = "Naslov";
 "WiFi network" = "Omrežje WiFi"; // gemma4:31b
 "Local IP changed" = "Lokalni IP se je spremenil"; // gemma4:31b
@@ -466,6 +473,7 @@
 "Noise" = "Hrup"; // qwen3.8:27b
 "Signal" = "Signal";
 "Speed" = "Hitrost"; // qwen3.8:27b
+"Link speed" = "Hitrost povezave";
 "Network interface changed" = "Omrežni vmesnik spremenjen"; // qwen3.8:27b
 "WiFi network changed" = "WiFi omrežje spremenjeno"; // qwen3.8:27b
 "This will be visible in the text widget" = "To bo vidno v besedilnem vgradniku"; // qwen3.8:27b
@@ -512,6 +520,7 @@
 "Bluetooth threshold" = "Prag Bluetooth"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "Ure";
 "Time zone" = "Časovni pas";
 "Local" = "Lokalno";
 "Calendar" = "Koledar";

@@ -12,7 +12,7 @@
 import Cocoa
 
 public struct Popup_c_s {
-    public let width: CGFloat = 264
+    public let width: CGFloat = 280
     public let height: CGFloat = 300
     public let margins: CGFloat = 8
     public let spacing: CGFloat = 2
@@ -20,6 +20,7 @@ public struct Popup_c_s {
     public let separatorHeight: CGFloat = 30
     public let radius: CGFloat = 6
     public let processHeight: CGFloat = 22
+    public let dashboardHeight: CGFloat = 120
 }
 
 public struct Settings_c_s {

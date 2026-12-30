@@ -88,6 +88,11 @@
 "Run" = "Chạy";
 "Stop" = "Dừng";
 "Uninstall" = "Gỡ cài đặt";
+"Uninstalling…" = "Đang gỡ cài đặt…";
+"Could not confirm automatic fan control" = "Không thể xác nhận rằng quạt đang được điều khiển tự động";
+"Reopen Stats to retry the fan helper update." = "Mở lại Stats để thử cập nhật trợ lý quạt lần nữa.";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "Quạt có thể vẫn đang ở chế độ thủ công. Bạn vẫn muốn gỡ trình hỗ trợ quạt chứ?";
+"Could not uninstall fan helper" = "Không thể gỡ cài đặt trình hỗ trợ quạt";
 "1 sec" = "1 giây";
 "2 sec" = "2 giây";
 "3 sec" = "3 giây";
@@ -98,6 +103,9 @@
 "60 sec" = "60 giây";
 "Eject" = "Đổ đĩa"; // qwen3.8:27b
 "Enable" = "Bật"; // qwen3.8:27b
+"History" = "Lịch sử"; // gpt-6
+"Search" = "Tìm kiếm"; // gpt-6
+"No results" = "Không có kết quả"; // gpt-6
 
 // Setup
 "Stats Setup" = "Thiết lập Stats";
@@ -178,6 +186,7 @@
 "Choose file" = "Chọn tập tin";
 "Stress tests" = "Kiểm tra áp lực";
 "Keep the menubar items position" = "Giữ vị trí các mục thanh menu"; // qwen3.8:27b
+"Keep notifications after recovery" = "Giữ thông báo khi các giá trị trở lại bình thường";
 
 // Dashboard
 "Serial number" = "Số serial";
@@ -248,6 +257,7 @@
 // Module Kit
 "Open module settings" = "Mở cài đặt module";
 "Update interval" = "Khoảng thời gian cập nhật";
+"Live" = "Thời gian thực";
 "Usage history" = "Lịch sử sử dụng";
 "Details" = "Chi tiết";
 "Top processes" = "Các tiến trình hàng đầu";
@@ -277,8 +287,6 @@
 
 // CPU
 "CPU usage" = "Sử dụng CPU";
-"CPU temperature" = "Nhiệt độ CPU";
-"CPU frequency" = "Tần số CPU";
 "System" = "Hệ thống";
 "User" = "Người dùng";
 "Idle" = "Nhàn rỗi";
@@ -320,21 +328,14 @@
 "GPU utilization" = "Mức sử dụng GPU";
 "Model" = "Mô hình";
 "Status" = "Trạng thái";
-"Utilization" = "Sử dụng";
-"Renderer utilization" = "Mức sử dụng kết xuất";
-"Tiler utilization" = "Mức sử dụng tiler";
 "GPU usage threshold" = "Ngưỡng sử dụng GPU";
 "GPU usage is" = "Sử dụng GPU là %0";
 "ANE utilization" = "Mức sử dụng ANE"; // qwen3.8:27b
-"ANE utilization history" = "Lịch sử mức sử dụng ANE"; // qwen3.8:27b
-"FPS history" = "Lịch sử FPS"; // qwen3.8:27b
-"GPU utilization history" = "Lịch sử sử dụng GPU"; // qwen3.8:27b
 "Memory usage history" = "Lịch sử sử dụng bộ nhớ";
 
 // RAM
 "Memory usage" = "Sử dụng bộ nhớ";
 "Memory pressure" = "Áp lực bộ nhớ";
-"Total" = "Tổng";
 "Used" = "Đã sử dụng";
 "App" = "Ứng dụng";
 "Wired" = "Có dây";
@@ -428,6 +429,8 @@
 "Public IP" = "IP công khai";
 "Local IP" = "IP nội bộ";
 "Interface" = "Giao diện";
+"Up" = "Đã bật";
+"Down" = "Đã tắt";
 "Physical address" = "Địa chỉ vật lý";
 "Refresh" = "Làm mới";
 "Network interface" = "Giao diện mạng";
@@ -439,11 +442,14 @@
 "Reset data usage" = "Đặt lại dữ liệu sử dụng";
 "VPN mode" = "Chế độ VPN";
 "Standard" = "Chuẩn";
+"Wi-Fi standard" = "Chuẩn Wi-Fi";
 "Security" = "Bảo mật";
 "Channel" = "Kênh";
 "Autodetection" = "Tự phát hiện";
 "Widget activation threshold" = "Ngưỡng kích hoạt widget";
 "Internet connection" = "Kết nối internet";
+"Online" = "Trực tuyến";
+"Offline" = "Ngoại tuyến";
 "Connectivity host" = "Máy chủ kết nối";
 "Leave empty to disable the check" = "Để trống để tắt kiểm tra";
 "Connectivity history" = "Lịch sử kết nối";
@@ -453,6 +459,7 @@
 "Every 24 hours" = "Mỗi 24 giờ";
 "Last reset" = "Đặt lại lần cuối cách đây %0";
 "Latency" = "Độ trễ";
+"Jitter" = "Độ biến thiên độ trễ";
 "Address" = "Địa chỉ";
 "WiFi network" = "Mạng WiFi";
 "Local IP changed" = "IP nội bộ đã thay đổi";
@@ -466,6 +473,7 @@
 "Noise" = "Tiếng ồn"; // qwen3.8:27b
 "Signal" = "Tín hiệu"; // qwen3.8:27b
 "Speed" = "Tốc độ"; // qwen3.8:27b
+"Link speed" = "Tốc độ liên kết";
 "Network interface changed" = "Giao diện mạng đã thay đổi"; // qwen3.8:27b
 "WiFi network changed" = "Mạng WiFi đã thay đổi"; // qwen3.8:27b
 "This will be visible in the text widget" = "Điều này sẽ hiển thị trong widget văn bản"; // qwen3.8:27b
@@ -512,6 +520,7 @@
 "Bluetooth threshold" = "Ngưỡng Bluetooth"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "Đồng hồ";
 "Time zone" = "Múi giờ";
 "Local" = "Địa phương";
 "Calendar" = "Lịch";

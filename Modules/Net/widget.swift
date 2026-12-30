@@ -50,7 +50,7 @@ public struct Provider: TimelineProvider {
     public func getTimeline(in context: Context, completion: @escaping (Timeline<Network_entry>) -> Void) {
         self.userDefaults?.set(Date().timeIntervalSince1970, forKey: Network_entry.kind)
         var entry = Network_entry()
-        if let raw = userDefaults?.data(forKey: "Network@UsageReader"), let load = try? JSONDecoder().decode(Network_Usage.self, from: raw) {
+        if let raw = self.userDefaults?.data(forKey: "Network@UsageReader"), let load = try? JSONDecoder().decode(Network_Usage.self, from: raw) {
             entry.value = load
         }
         let entries: [Network_entry] = [entry]
@@ -66,7 +66,7 @@ public struct NetworkWidget: Widget {
     private var speedUnit: String {
         networkSpeedUnit(from: Store.shared.string(key: "\(ModuleType.network.stringValue)_speedUnit", defaultValue: NetworkSpeedUnitAuto)).key
     }
-
+    
     public init() {}
     
     public var body: some WidgetConfiguration {
@@ -95,7 +95,7 @@ public struct NetworkWidget: Widget {
                             HStack {
                                 Text("Status").font(.system(size: 12, weight: .regular)).foregroundColor(.secondary)
                                 Spacer()
-                                Text(value.status ? "UP" : "DOWN")
+                                Text(localizedString(value.status ? "Online" : "Offline"))
                                     .font(.system(size: 11, weight: .semibold))
                             }
                             if let interface = value.interface {

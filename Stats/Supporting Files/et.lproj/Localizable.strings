@@ -88,6 +88,11 @@
 "Run" = "Käivita";
 "Stop" = "Peata";
 "Uninstall" = "Desinstalleeri";
+"Uninstalling…" = "Desinstallimine…";
+"Could not confirm automatic fan control" = "Ventilaatorite automaatset juhtimist ei õnnestunud kinnitada";
+"Reopen Stats to retry the fan helper update." = "Ventilaatorite abiprogrammi uuendamise uuesti proovimiseks ava Stats uuesti.";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "Ventilaatorid võivad endiselt olla käsitsijuhtimisel. Kas eemaldada ventilaatoriabiline sellest hoolimata?";
+"Could not uninstall fan helper" = "Ventilaatoriabilist ei õnnestunud desinstallida";
 "1 sec" = "1 sekund";
 "2 sec" = "2 sekundit";
 "3 sec" = "3 sekundit";
@@ -98,6 +103,9 @@
 "60 sec" = "60 sekundit";
 "Eject" = "Eemalda"; // qwen3.8:27b
 "Enable" = "Luba"; // qwen3.8:27b
+"History" = "Ajalugu"; // gpt-6
+"Search" = "Otsi"; // gpt-6
+"No results" = "Tulemusi pole"; // gpt-6
 
 // Setup
 "Stats Setup" = "Stats seadistamine";
@@ -178,6 +186,7 @@
 "Choose file" = "Vali fail";
 "Stress tests" = "Stressitestid";
 "Keep the menubar items position" = "Hoida menüüriba elementide asukohta"; // qwen3.8:27b
+"Keep notifications after recovery" = "Säilita märguanded, kui väärtused normaliseeruvad";
 
 // Dashboard
 "Serial number" = "Seerianumber";
@@ -248,6 +257,7 @@
 // Module Kit
 "Open module settings" = "Ava mooduli sätted";
 "Update interval" = "Värskendamise intervall";
+"Live" = "Reaalajas";
 "Usage history" = "Kasutusajalugu";
 "Details" = "Üksikasjad";
 "Top processes" = "Tipp-protsessid";
@@ -277,8 +287,6 @@
 
 // CPU
 "CPU usage" = "CPU kasutus";
-"CPU temperature" = "CPU temperatuur";
-"CPU frequency" = "CPU sagedus";
 "System" = "Süsteem";
 "User" = "Kasutaja";
 "Idle" = "Ootel";
@@ -320,21 +328,14 @@
 "GPU utilization" = "GPU kasutus";
 "Model" = "Mudel";
 "Status" = "Olek";
-"Utilization" = "Kasutus";
-"Renderer utilization" = "Renderdamise kasutus";
-"Tiler utilization" = "Osapõhise renderdaja kasutus";
 "GPU usage threshold" = "GPU kasutuslävi";
 "GPU usage is" = "GPU kasutus on %0";
 "ANE utilization" = "ANE kasutus"; // qwen3.8:27b
-"ANE utilization history" = "ANE kasutusajalugu"; // qwen3.8:27b
-"FPS history" = "FPS-i ajalugu"; // qwen3.8:27b
-"GPU utilization history" = "GPU kasutuse ajalugu"; // qwen3.8:27b
 "Memory usage history" = "Mälukasutuse ajalugu";
 
 // RAM
 "Memory usage" = "Mälu kasutus";
 "Memory pressure" = "Mälu surve";
-"Total" = "Kokku";
 "Used" = "Kasutatud";
 "App" = "Rakendus";
 "Wired" = "Juhtmega";
@@ -428,6 +429,8 @@
 "Public IP" = "Avalik IP";
 "Local IP" = "Kohalik IP";
 "Interface" = "Liides";
+"Up" = "Lubatud";
+"Down" = "Keelatud";
 "Physical address" = "Füüsiline aadress";
 "Refresh" = "Värskenda";
 "Network interface" = "Võrguliides";
@@ -439,11 +442,14 @@
 "Reset data usage" = "Lähtesta andmekasutus";
 "VPN mode" = "VPN-režiim";
 "Standard" = "Standardne"; // qwen3.8:27b
+"Wi-Fi standard" = "Wi-Fi standard";
 "Security" = "Turvalisus";
 "Channel" = "Kanal";
 "Autodetection" = "Automaattuvastus";
 "Widget activation threshold" = "Vidina aktiveerimise lävi";
 "Internet connection" = "Internetiühendus";
+"Online" = "Võrgus";
+"Offline" = "Võrguühenduseta";
 "Connectivity host" = "Ühendushost";
 "Leave empty to disable the check" = "Kontrolli keelamiseks jätke tühjaks";
 "Connectivity history" = "Ühenduse ajalugu";
@@ -453,6 +459,7 @@
 "Every 24 hours" = "Iga 24 tunni järel";
 "Last reset" = "Viimane lähtestamine %0 tagasi";
 "Latency" = "Latents";
+"Jitter" = "Viivituse kõikumine";
 "Address" = "Aadress";
 "WiFi network" = "Wifi võrk";
 "Local IP changed" = "Lokaalne IP-aadress on muutunud";
@@ -466,6 +473,7 @@
 "Noise" = "Müra"; // qwen3.8:27b
 "Signal" = "Signaal"; // qwen3.8:27b
 "Speed" = "Kiirus"; // qwen3.8:27b
+"Link speed" = "Ühenduse kiirus";
 "Network interface changed" = "Võrguliides muutunud"; // qwen3.8:27b
 "WiFi network changed" = "WiFi võrk muutus"; // qwen3.8:27b
 "This will be visible in the text widget" = "See on nähtav tekstivihikus"; // qwen3.8:27b
@@ -512,6 +520,7 @@
 "Bluetooth threshold" = "Bluetoothi lävi"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "Kellad";
 "Time zone" = "Ajavöönd";
 "Local" = "Kohalik";
 "Calendar" = "Kalender";

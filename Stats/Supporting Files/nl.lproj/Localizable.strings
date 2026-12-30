@@ -88,6 +88,11 @@
 "Run" = "Uitvoeren"; // translategemma:4b
 "Stop" = "Stoppen"; // translategemma:4b
 "Uninstall" = "Deinstalleren"; // gemma4:31b
+"Uninstalling…" = "Bezig met verwijderen…";
+"Could not confirm automatic fan control" = "Kan niet bevestigen dat de ventilatoren automatisch worden geregeld";
+"Reopen Stats to retry the fan helper update." = "Open Stats opnieuw om nogmaals te proberen de ventilatorhulp bij te werken.";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "De ventilatoren staan mogelijk nog in de handmatige modus. Wil je de ventilator-helper toch verwijderen?";
+"Could not uninstall fan helper" = "Kan de ventilator-helper niet verwijderen";
 "1 sec" = "1 seconde"; // translategemma:4b
 "2 sec" = "2 seconden"; // translategemma:4b
 "3 sec" = "3 seconden"; // translategemma:4b
@@ -98,6 +103,9 @@
 "60 sec" = "60 seconden"; // translategemma:4b
 "Eject" = "Uitwerpen"; // qwen3.8:27b
 "Enable" = "Inschakelen"; // qwen3.8:27b
+"History" = "Geschiedenis"; // gpt-6
+"Search" = "Zoeken"; // gpt-6
+"No results" = "Geen resultaten"; // gpt-6
 
 // Setup
 "Stats Setup" = "Stats Installatie";
@@ -178,6 +186,7 @@
 "Choose file" = "Kies bestand"; // translategemma:4b
 "Stress tests" = "Stresstests"; // gemma4:26b
 "Keep the menubar items position" = "Behoud de positie van de menubalk-items"; // qwen3.8:27b
+"Keep notifications after recovery" = "Meldingen behouden als de waarden weer normaal zijn";
 
 // Dashboard
 "Serial number" = "Serienummer";
@@ -248,6 +257,7 @@
 // Module Kit
 "Open module settings" = "Open module-instellingen";
 "Update interval" = "Bijwerkings-interval";
+"Live" = "Live";
 "Usage history" = "Gebruiksgeschiedenis";
 "Details" = "Details";
 "Top processes" = "Topprocessen";
@@ -277,8 +287,6 @@
 
 // CPU
 "CPU usage" = "CPU gebruik";
-"CPU temperature" = "CPU temperatuur";
-"CPU frequency" = "CPU frequentie";
 "System" = "Systeem";
 "User" = "Gebruiker";
 "Idle" = "Inactief";
@@ -320,21 +328,14 @@
 "GPU utilization" = "GPU-gebruik";
 "Model" = "Model";
 "Status" = "Status";
-"Utilization" = "Gebruik";
-"Renderer utilization" = "Render-gebruik"; // gemma4:31b
-"Tiler utilization" = "Tiler-gebruik";
 "GPU usage threshold" = "GPU-gebruiksdrempel"; // gemma4:31b
 "GPU usage is" = "GPU-gebruik is %0"; // gemma4:31b
 "ANE utilization" = "ANE-benutting"; // qwen3.8:27b
-"ANE utilization history" = "ANE-benuttingsverloop"; // qwen3.8:27b
-"FPS history" = "FPS-geschiedenis"; // qwen3.8:27b
-"GPU utilization history" = "GPU-gebruiksgeschiedenis"; // qwen3.8:27b
 "Memory usage history" = "Geheugengebruiksgeschiedenis";
 
 // RAM
 "Memory usage" = "Geheugengebruik";
 "Memory pressure" = "Geheugendruk";
-"Total" = "Totaal";
 "Used" = "Gebruikt";
 "App" = "Apps"; // gemma4:31b
 "Wired" = "Vastgezet"; // gemma4:31b
@@ -428,6 +429,8 @@
 "Public IP" = "Openbaar IP-adres";
 "Local IP" = "Lokaal IP-adres";
 "Interface" = "Interface";
+"Up" = "Ingeschakeld";
+"Down" = "Uitgeschakeld";
 "Physical address" = "Fysiek adres";
 "Refresh" = "Ververs";
 "Network interface" = "Netwerk interface";
@@ -439,11 +442,14 @@
 "Reset data usage" = "Reset dataverbruik"; // translategemma:4b
 "VPN mode" = "VPN modus";
 "Standard" = "Standaard"; // translategemma:4b
+"Wi-Fi standard" = "Wifi-standaard";
 "Security" = "Beveiliging"; // translategemma:4b
 "Channel" = "Kanaal"; // translategemma:4b
 "Autodetection" = "Automatische detectie"; // translategemma:4b
 "Widget activation threshold" = "Drempelwaarde voor het activeren van een widget"; // translategemma:4b
 "Internet connection" = "Internetverbinding"; // translategemma:4b
+"Online" = "Online";
+"Offline" = "Offline";
 "Connectivity host" = "Host voor verbinding"; // translategemma:4b
 "Leave empty to disable the check" = "Laat dit veld leeg, om de controle uit te schakelen.";
 "Connectivity history" = "Verbindingshistorie";
@@ -453,6 +459,7 @@
 "Every 24 hours" = "Elke 24 uur"; // translategemma:4b
 "Last reset" = "Laatste reset %0 geleden"; // translategemma:4b
 "Latency" = "Vertraging"; // translategemma:4b
+"Jitter" = "Jitter";
 "Address" = "Adres"; // translategemma:4b
 "WiFi network" = "WiFi-netwerk"; // translategemma:4b
 "Local IP changed" = "Het lokale IP-adres is veranderd"; // translategemma:4b
@@ -466,6 +473,7 @@
 "Noise" = "Ruis"; // qwen3.8:27b
 "Signal" = "Signaal"; // qwen3.8:27b
 "Speed" = "Snelheid"; // qwen3.8:27b
+"Link speed" = "Verbindingssnelheid";
 "Network interface changed" = "Netwerkinterface gewijzigd"; // qwen3.8:27b
 "WiFi network changed" = "WiFi-netwerk gewijzigd"; // qwen3.8:27b
 "This will be visible in the text widget" = "Dit zal zichtbaar zijn in de tekstwidget"; // qwen3.8:27b
@@ -512,6 +520,7 @@
 "Bluetooth threshold" = "Bluetooth-drempelwaarde"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "Klokken";
 "Time zone" = "Tijdszone"; // translategemma:4b
 "Local" = "Lokaal"; // translategemma:4b
 "Calendar" = "Agenda"; // translategemma:4b

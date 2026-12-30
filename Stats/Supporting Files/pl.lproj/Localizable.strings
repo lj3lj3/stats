@@ -88,6 +88,11 @@
 "Run" = "Uruchom";
 "Stop" = "Zatrzymaj";
 "Uninstall" = "Odinstaluj";
+"Uninstalling…" = "Odinstalowywanie…";
+"Could not confirm automatic fan control" = "Nie udało się potwierdzić automatycznego sterowania wentylatorami";
+"Reopen Stats to retry the fan helper update." = "Otwórz ponownie Stats, aby ponowić próbę aktualizacji narzędzia do sterowania wentylatorami.";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "Wentylatory mogą nadal działać w trybie ręcznym. Czy mimo to usunąć narzędzie do sterowania wentylatorami?";
+"Could not uninstall fan helper" = "Nie udało się odinstalować narzędzia do sterowania wentylatorami";
 "1 sec" = "1 sek";
 "2 sec" = "2 sek";
 "3 sec" = "3 sek";
@@ -98,6 +103,9 @@
 "60 sec" = "60 sek";
 "Eject" = "Wysuń";
 "Enable" = "Włącz";
+"History" = "Historia";
+"Search" = "Szukaj";
+"No results" = "Brak wyników";
 
 // Setup
 "Stats Setup" = "Konfiguracja Stats";
@@ -178,6 +186,7 @@
 "Choose file" = "Wybrać plik";
 "Stress tests" = "Testy obciążeniowe";
 "Keep the menubar items position" = "Zachowuj pozycję elementów paska menu";
+"Keep notifications after recovery" = "Zachowuj powiadomienia po powrocie wartości do normy";
 
 // Dashboard
 "Serial number" = "Numer seryjny";
@@ -248,6 +257,7 @@
 // Module Kit
 "Open module settings" = "Otwórz ustawienia modułu";
 "Update interval" = "Interwał odświeżania";
+"Live" = "Na żywo";
 "Usage history" = "Historia użycia";
 "Details" = "Szczegóły";
 "Top processes" = "Top procesy";
@@ -277,8 +287,6 @@
 
 // CPU
 "CPU usage" = "Obciążenie procesora";
-"CPU temperature" = "Temperatura procesora";
-"CPU frequency" = "Częstotliwość procesora";
 "System" = "System";
 "User" = "Użytkownik";
 "Idle" = "Nieaktywny";
@@ -320,21 +328,14 @@
 "GPU utilization" = "Wykorzystanie GPU";
 "Model" = "Model";
 "Status" = "Stan";
-"Utilization" = "Wykorzystanie";
-"Renderer utilization" = "Wykorzystanie renderera";
-"Tiler utilization" = "Wykorzystanie tilera";
 "GPU usage threshold" = "Próg wykorzystania GPU";
 "GPU usage is" = "Użycie GPU %0";
 "ANE utilization" = "Wykorzystanie ANE";
-"ANE utilization history" = "Historia wykorzystania ANE";
-"FPS history" = "Historia FPS";
-"GPU utilization history" = "Historia wykorzystania GPU";
 "Memory usage history" = "Historia użycia pamięci";
 
 // RAM
 "Memory usage" = "Użycie pamięci";
 "Memory pressure" = "Obciążenie pamięci";
-"Total" = "Całość";
 "Used" = "Użyta";
 "App" = "Aplikacje";
 "Wired" = "Układowa";
@@ -428,6 +429,8 @@
 "Public IP" = "Publiczny IP";
 "Local IP" = "Lokalny IP";
 "Interface" = "Interfejs";
+"Up" = "Włączony";
+"Down" = "Wyłączony";
 "Physical address" = "Adres fizyczny";
 "Refresh" = "Odśwież";
 "Network interface" = "Interfejs sieciowy";
@@ -439,11 +442,14 @@
 "Reset data usage" = "Resetuj użycie danych";
 "VPN mode" = "Tryb VPN";
 "Standard" = "Standardowy";
+"Wi-Fi standard" = "Standard Wi-Fi";
 "Security" = "Szyfrowanie";
 "Channel" = "Kanał";
 "Autodetection" = "Autodetekcja";
 "Widget activation threshold" = "Próg aktywacji widżetu";
 "Internet connection" = "Połączenie internetowe";
+"Online" = "Online";
+"Offline" = "Offline";
 "Connectivity host" = "Host łączności";
 "Leave empty to disable the check" = "Pozostaw puste, aby wyłączyć sprawdzanie";
 "Connectivity history" = "Historia łączności";
@@ -453,6 +459,7 @@
 "Every 24 hours" = "Co 24 godzin";
 "Last reset" = "Ostatni reset %0 temu";
 "Latency" = "Opóźnienie";
+"Jitter" = "Zmienność opóźnienia";
 "Address" = "Adres";
 "WiFi network" = "Sieć WiFi";
 "Local IP changed" = "Lokalny adres IP został zmieniony";
@@ -466,6 +473,7 @@
 "Noise" = "Szum";
 "Signal" = "Sygnał";
 "Speed" = "Prędkość";
+"Link speed" = "Szybkość łącza";
 "Network interface changed" = "Zmieniono interfejs sieciowy";
 "WiFi network changed" = "Zmieniono sieć Wi-Fi";
 "This will be visible in the text widget" = "Będzie to widoczne w widżecie tekstowym";
@@ -512,6 +520,7 @@
 "Bluetooth threshold" = "Próg Bluetooth"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "Zegary";
 "Time zone" = "Strefa czasowa";
 "Local" = "Lokalna";
 "Calendar" = "Kalendarz";

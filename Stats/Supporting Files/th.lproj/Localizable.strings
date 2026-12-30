@@ -88,6 +88,11 @@
 "Run" = "เรียกใช้"; // gemma4:31b
 "Stop" = "หยุด"; // translategemma:4b
 "Uninstall" = "ถอนการติดตั้ง"; // translategemma:4b
+"Uninstalling…" = "กำลังถอนการติดตั้ง…";
+"Could not confirm automatic fan control" = "ไม่สามารถยืนยันได้ว่าพัดลมอยู่ในโหมดควบคุมอัตโนมัติ";
+"Reopen Stats to retry the fan helper update." = "เปิด Stats อีกครั้งเพื่อลองอัปเดตตัวช่วยควบคุมพัดลมอีกครั้ง";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "พัดลมอาจยังอยู่ในโหมดควบคุมด้วยตนเอง ต้องการลบตัวช่วยพัดลมต่อไปหรือไม่";
+"Could not uninstall fan helper" = "ไม่สามารถถอนการติดตั้งตัวช่วยพัดลมได้";
 "1 sec" = "1 วินาที"; // translategemma:4b
 "2 sec" = "2 วินาที"; // translategemma:4b
 "3 sec" = "3 วินาที"; // translategemma:4b
@@ -98,6 +103,9 @@
 "60 sec" = "60 วินาที"; // translategemma:4b
 "Eject" = "ดีดออก"; // qwen3.8:27b
 "Enable" = "เปิดใช้งาน"; // qwen3.8:27b
+"History" = "ประวัติ"; // gpt-6
+"Search" = "ค้นหา"; // gpt-6
+"No results" = "ไม่พบผลลัพธ์"; // gpt-6
 
 // Setup
 "Stats Setup" = "การตั้งค่าสถิติ";
@@ -178,6 +186,7 @@
 "Choose file" = "เลือกไฟล์"; // translategemma:4b
 "Stress tests" = "สเตรสเทสต์"; // translategemma:4b
 "Keep the menubar items position" = "คงตำแหน่งของรายการในแถบเมนู"; // qwen3.8:27b
+"Keep notifications after recovery" = "เก็บการแจ้งเตือนไว้เมื่อค่ากลับสู่ปกติ";
 
 // Dashboard
 "Serial number" = "หมายเลขซีเรียล";
@@ -248,6 +257,7 @@
 // Module Kit
 "Open module settings" = "เปิดการตั้งค่าโมดูล";
 "Update interval" = "ช่วงเวลาอัปเดต";
+"Live" = "เรียลไทม์";
 "Usage history" = "ประวัติการใช้งาน";
 "Details" = "รายละเอียด";
 "Top processes" = "กระบวนการบนสุด";
@@ -277,8 +287,6 @@
 
 // CPU
 "CPU usage" = "การใช้งาน CPU";
-"CPU temperature" = "อุณหภูมิ CPU";
-"CPU frequency" = "ความถี่ CPU";
 "System" = "ระบบ";
 "User" = "ผู้ใช้";
 "Idle" = "ว่างเปล่า";
@@ -320,21 +328,14 @@
 "GPU utilization" = "ปริมาณการใช้งาน GPU";
 "Model" = "โมเดล";
 "Status" = "สถานะ";
-"Utilization" = "ปริมาณการใช้งาน";
-"Renderer utilization" = "ปริมาณการใช้งาน Render";
-"Tiler utilization" = "ปริมาณการใช้งาน Tiler";
 "GPU usage threshold" = "เกณฑ์การใช้งาน GPU";
 "GPU usage is" = "ปริมาณการใช้งาน GPU คือ %0";
 "ANE utilization" = "การใช้งาน ANE"; // qwen3.8:27b
-"ANE utilization history" = "ประวัติการใช้งาน ANE"; // qwen3.8:27b
-"FPS history" = "ประวัติ FPS"; // qwen3.8:27b
-"GPU utilization history" = "ประวัติการใช้งาน GPU"; // qwen3.8:27b
 "Memory usage history" = "ประวัติการใช้หน่วยความจำ";
 
 // RAM
 "Memory usage" = "การใช้หน่วยความจำ";
 "Memory pressure" = "ความดันหน่วยความจำ";
-"Total" = "รวม";
 "Used" = "ใช้งาน";
 "App" = "แอพ";
 "Wired" = "Wired"; // translategemma:4b
@@ -428,6 +429,8 @@
 "Public IP" = "IP สาธารณะ";
 "Local IP" = "IP ในเครือข่าย";
 "Interface" = "อินเตอร์เฟส";
+"Up" = "เปิดใช้งาน";
+"Down" = "ปิดใช้งาน";
 "Physical address" = "ที่อยู่ทางกายภาพ";
 "Refresh" = "รีเฟรช";
 "Network interface" = "อินเตอร์เฟสเครือข่าย";
@@ -439,11 +442,14 @@
 "Reset data usage" = "รีเซ็ตการใช้งานข้อมูล";
 "VPN mode" = "โหมด VPN";
 "Standard" = "มาตรฐาน";
+"Wi-Fi standard" = "มาตรฐาน Wi-Fi";
 "Security" = "ความปลอดภัย";
 "Channel" = "ช่อง";
 "Autodetection" = "ตรวจหาอัตโนมัติ";
 "Widget activation threshold" = "ขีดจำกัดของการเปิดใช้งานวิดเจ็ต";
 "Internet connection" = "การเชื่อมต่ออินเทอร์เน็ต";
+"Online" = "ออนไลน์";
+"Offline" = "ออฟไลน์";
 "Connectivity host" = "โฮสต์ที่เชื่อมต่อ";
 "Leave empty to disable the check" = "เว้นว่างไว้เพื่อปิดการตรวจสอบ";
 "Connectivity history" = "ประวัติการเชื่อมต่อ"; // translategemma:4b
@@ -453,6 +459,7 @@
 "Every 24 hours" = "ทุกๆ 24 ชั่วโมง"; // gemma4:31b
 "Last reset" = "รีเซ็ตครั้งล่าสุด %0 ที่แล้ว"; // gemma4:31b
 "Latency" = "ความหน่วง"; // translategemma:4b
+"Jitter" = "ความแปรปรวนของเวลาแฝง";
 "Address" = "ที่อยู่"; // translategemma:4b
 "WiFi network" = "เครือข่าย WiFi"; // gemma4:31b
 "Local IP changed" = "Local IP เปลี่ยนแปลงแล้ว"; // gemma4:31b
@@ -466,6 +473,7 @@
 "Noise" = "เสียงรบกวน"; // qwen3.8:27b
 "Signal" = "สัญญาณ"; // qwen3.8:27b
 "Speed" = "ความเร็ว"; // qwen3.8:27b
+"Link speed" = "ความเร็วลิงก์";
 "Network interface changed" = "อินเทอร์เฟซเครือข่ายเปลี่ยนแล้ว"; // qwen3.8:27b
 "WiFi network changed" = "เครือข่าย WiFi เปลี่ยนแล้ว"; // qwen3.8:27b
 "This will be visible in the text widget" = "สิ่งนี้จะมองเห็นได้ในวิดเจ็ตข้อความ"; // qwen3.8:27b
@@ -512,6 +520,7 @@
 "Bluetooth threshold" = "เกณฑ์ Bluetooth"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "นาฬิกา";
 "Time zone" = "เขตเวลา"; // translategemma:4b
 "Local" = "ท้องถิ่น"; // gemma4:31b
 "Calendar" = "ปฏิทิน"; // translategemma:4b

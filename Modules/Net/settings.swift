@@ -20,6 +20,7 @@ You can use a combination of any of the variables. There is only one limitation:
 <ul>
 <li>$addr.public - $status</li>
 <li>$addr.public - $wifi.ssid - $status</li>
+<li>$addr.public - $interface.transmitRate Mbps - $status</li>
 </ul>
 <h2>Available variables</h2>
 <ul>
@@ -34,11 +35,11 @@ You can use a combination of any of the variables. There is only one limitation:
 <li><b>$interface.displayName</b>: <small>Network interface name.</small></li>
 <li><b>$interface.BSDName</b>: <small>BSD name of the network interface.</small></li>
 <li><b>$interface.address</b>: <small>MAC address of the network interface.</small></li>
+<li><b>$interface.transmitRate</b>: <small>Negotiated link speed of the selected Wi-Fi or Ethernet interface in Mbps.</small></li>
 <li><b>$wifi.ssid</b>: <small>Wi-Fi network name.</small></li>
 <li><b>$wifi.bssid</b>: <small>MAC address of the Wi-Fi access point (BSSID).</small></li>
 <li><b>$wifi.RSSI</b>: <small>Signal strength of the Wi-Fi network (RSSI).</small></li>
 <li><b>$wifi.noise</b>: <small>Noise level of the Wi-Fi network.</small></li>
-<li><b>$wifi.transmitRate</b>: <small>Transmit rate (connection speed) of the Wi-Fi network.</small></li>
 <li><b>$wifi.standard</b>: <small>Wi-Fi standard (e.g., 802.11a/b/g/n/ac).</small></li>
 <li><b>$wifi.mode</b>: <small>Operating mode of the Wi-Fi (e.g., infrastructure, adhoc).</small></li>
 <li><b>$wifi.security</b>: <small>Type of security used by the Wi-Fi network.</small></li>
@@ -46,13 +47,13 @@ You can use a combination of any of the variables. There is only one limitation:
 <li><b>$wifi.channelBand</b>: <small>Frequency band of the Wi-Fi channel (e.g., 2.4 GHz, 5 GHz).</small></li>
 <li><b>$wifi.channelWidth</b>: <small>Channel width used in MHz.</small></li>
 <li><b>$wifi.channelNumber</b>: <small>Channel number used by the Wi-Fi network.</small></li>
-<li><b>$status</b>: <small>Status of the network connection. "UP" if active, "DOWN" if inactive.</small></li>
+<li><b>$status</b>: <small>Network reachability: Online or Offline.</small></li>
 <li><b>$upload.total</b>: <small>Total amount of data uploaded over the connection.</small></li>
 <li><b>$upload</b>: <small>Current upload bandwidth used.</small></li>
 <li><b>$download.total</b>: <small>Total amount of data downloaded over the connection.</small></li>
 <li><b>$download</b>: <small>Current download bandwidth used.</small></li>
 <li><b>$type</b>: <small>Type of network connection (e.g., Ethernet, Wi-Fi, Cellular).</small></li>
-<li><b>$icmp.status</b>: <small>ICMP status.</small></li>
+<li><b>$icmp.status</b>: <small>Connectivity check result: Online or Offline.</small></li>
 <li><b>$icmp.latency</b>: <small>ICMP latency.</small></li>
 </ul>
 """
@@ -66,9 +67,9 @@ internal class Settings: NSStackView, Settings_v, NSTextFieldDelegate {
     private var widgetActivationThreshold: Int = 0
     private var widgetActivationThresholdSize: SizeUnit = .MB
     private var connectivityICMPHost: String = "1.1.1.1"
-    private var connectivityHTTPHost: String = "https://google.com"
+    private var connectivityHTTPHost: String = "https://captive.apple.com"
     private var updateConnectivityIntervalValue: Int = 1
-    private var connectivityMode: ConnectivityReader.ConnectivityMode = .icmp
+    private var connectivityMode: ConnectivityReader.ConnectivityMode = .http
     private var publicIPState: Bool = true
     private var publicIPRefreshInterval: String = "never"
     private var baseValue: String = "byte"
@@ -91,7 +92,7 @@ internal class Settings: NSStackView, Settings_v, NSTextFieldDelegate {
     
     private var vpnConnection: Bool {
         if let settings = CFNetworkCopySystemProxySettings()?.takeRetainedValue() as? [String: Any], let scopes = settings["__SCOPED__"] as? [String: Any] {
-            return !scopes.filter({ $0.key.contains("tap") || $0.key.contains("tun") || $0.key.contains("ppp") || $0.key.contains("ipsec") || $0.key.contains("ipsec0")}).isEmpty
+            return scopes.keys.contains(where: { $0.contains("tap") || $0.contains("tun") || $0.contains("ppp") || $0.contains("ipsec") })
         }
         return false
     }
@@ -110,7 +111,7 @@ internal class Settings: NSStackView, Settings_v, NSTextFieldDelegate {
         self.connectivityICMPHost = Store.shared.string(key: "\(self.title)_ICMPHost", defaultValue: self.connectivityICMPHost)
         self.connectivityHTTPHost = Store.shared.string(key: "\(self.title)_HTTPHost", defaultValue: self.connectivityHTTPHost)
         self.updateConnectivityIntervalValue = Store.shared.int(key: "\(self.title)_updateICMPInterval", defaultValue: self.updateConnectivityIntervalValue)
-        self.connectivityMode = ConnectivityReader.ConnectivityMode(rawValue: Store.shared.string(key: "\(self.title)_connectivityMode", defaultValue: "icmp")) ?? .icmp
+        self.connectivityMode = ConnectivityReader.ConnectivityMode(rawValue: Store.shared.string(key: "\(self.title)_connectivityMode", defaultValue: "http")) ?? .http
         self.publicIPState = Store.shared.bool(key: "\(self.title)_publicIP", defaultValue: self.publicIPState)
         self.publicIPRefreshInterval = Store.shared.string(key: "\(self.title)_publicIPRefreshInterval", defaultValue: self.publicIPRefreshInterval)
         self.baseValue = Store.shared.string(key: "\(self.title)_base", defaultValue: self.baseValue)
@@ -137,14 +138,14 @@ internal class Settings: NSStackView, Settings_v, NSTextFieldDelegate {
         self.subviews.forEach{ $0.removeFromSuperview() }
         
         self.addArrangedSubview(PreferencesSection([
-            PreferencesRow(localizedString("Number of top processes"), component: selectView(
+            PreferencesRow(localizedString("Number of top processes"), component: self.selectView(
                 action: #selector(self.changeNumberOfProcesses),
                 items: NumbersOfProcesses.map{ KeyValue_t(key: "\($0)", value: "\($0)") },
                 selected: "\(self.numberOfProcesses)"
             ))
         ]))
         
-        let interfaces = selectView(
+        let interfaces = self.selectView(
             action: #selector(self.handleSelection),
             items: [],
             selected: ""
@@ -160,50 +161,50 @@ internal class Settings: NSStackView, Settings_v, NSTextFieldDelegate {
             let interfaceMenu = NSMenuItem(title: "\(interface.displayName) (\(interface.BSDName))", action: nil, keyEquivalent: "")
             interfaceMenu.identifier = NSUserInterfaceItemIdentifier(rawValue: interface.BSDName)
             menu.addItem(interfaceMenu)
-            if selectedInterface != "" && selectedInterface == interface.BSDName {
+            if !selectedInterface.isEmpty && selectedInterface == interface.BSDName {
                 interfaceMenu.state = .on
             }
         }
         interfaces.menu = menu
         interfaces.sizeToFit()
-        if selectedInterface == "" {
+        if selectedInterface.isEmpty {
             interfaces.selectItem(withTag: 128)
         }
         
         var prefs: [PreferencesRow] = [
-            PreferencesRow(localizedString("Reader type"), component: selectView(
+            PreferencesRow(localizedString("Reader type"), component: self.selectView(
                 action: #selector(self.changeReaderType),
                 items: NetworkReaders,
                 selected: self.readerType
             )),
             PreferencesRow(localizedString("Network interface"), component: interfaces),
-            PreferencesRow(localizedString("Base"), component: selectView(
+            PreferencesRow(localizedString("Base"), component: self.selectView(
                 action: #selector(self.toggleBase),
                 items: SpeedBase,
                 selected: self.baseValue
             )),
-            PreferencesRow(localizedString("Units"), component: selectView(
+            PreferencesRow(localizedString("Units"), component: self.selectView(
                 action: #selector(self.toggleSpeedUnit),
                 items: NetworkSpeedUnits,
                 selected: self.speedUnitValue
             )),
-            PreferencesRow(localizedString("Reset data usage"), component: selectView(
+            PreferencesRow(localizedString("Reset data usage"), component: self.selectView(
                 action: #selector(self.toggleUsageReset),
                 items: AppUpdateIntervals.filter({ $0.key != "Silent" }),
                 selected: self.usageReset
             )),
-            PreferencesRow(localizedString("Public IP"), component: switchView(
+            PreferencesRow(localizedString("Public IP"), component: self.switchView(
                 action: #selector(self.togglePublicIPState),
                 state: self.publicIPState
             )),
-            PreferencesRow(localizedString("Auto-refresh public IP address"), component: selectView(
+            PreferencesRow(localizedString("Auto-refresh public IP address"), component: self.selectView(
                 action: #selector(self.toggleRefreshIPInterval),
                 items: PublicIPAddressRefreshIntervals,
                 selected: self.publicIPRefreshInterval
             ))
         ]
         if self.vpnConnection {
-            prefs.append(PreferencesRow(localizedString("VPN mode"), component: switchView(
+            prefs.append(PreferencesRow(localizedString("VPN mode"), component: self.switchView(
                 action: #selector(self.toggleVPNMode),
                 state: self.VPNModeState
             )))
@@ -217,7 +218,7 @@ internal class Settings: NSStackView, Settings_v, NSTextFieldDelegate {
         self.widgetThresholdSection = PreferencesSection([
             PreferencesRow(localizedString("Widget activation threshold"), component: PreferencesSwitch(
                 action: self.toggleWidgetActivationThreshold, state: self.widgetActivationThresholdState, with: StepperInput(
-                    self.widgetActivationThreshold, range: NSRange(location: 1, length: 1023), 
+                    self.widgetActivationThreshold, range: NSRange(location: 1, length: 1023),
                     unit: self.widgetActivationThresholdSize.key, units: SizeUnit.allCases,
                     callback: self.changeWidgetActivationThreshold, unitCallback: self.toggleWidgetActivationThresholdSize
                 )
@@ -234,7 +235,7 @@ internal class Settings: NSStackView, Settings_v, NSTextFieldDelegate {
         let ICMPField = self.inputField(id: "ICMP", value: connectivityHost, placeholder: localizedString("Leave empty to disable the check"))
         self.connectivityHostField = ICMPField
         self.addArrangedSubview(PreferencesSection([
-            PreferencesRow(localizedString("Reader type"), component: selectView(
+            PreferencesRow(localizedString("Reader type"), component: self.selectView(
                 action: #selector(self.changeConnectivityMode),
                 items: [
                     KeyValue_t(key: "icmp", value: "ICMP"),
@@ -245,7 +246,7 @@ internal class Settings: NSStackView, Settings_v, NSTextFieldDelegate {
             PreferencesRow(localizedString("Connectivity host"), component: ICMPField) {
                 NSWorkspace.shared.open(URL(string: "https://en.wikipedia.org/wiki/Internet_Control_Message_Protocol")!)
             },
-            PreferencesRow(localizedString("Update interval"), component: selectView(
+            PreferencesRow(localizedString("Update interval"), component: self.selectView(
                 action: #selector(self.changeICMPUpdateInterval),
                 items: ReaderUpdateIntervals,
                 selected: "\(self.updateConnectivityIntervalValue)"
@@ -381,11 +382,10 @@ internal class Settings: NSStackView, Settings_v, NSTextFieldDelegate {
     }
     @objc private func changeConnectivityMode(_ sender: NSMenuItem) {
         guard let key = sender.representedObject as? String else { return }
-        self.connectivityMode = ConnectivityReader.ConnectivityMode(rawValue: key) ?? .icmp
+        self.connectivityMode = ConnectivityReader.ConnectivityMode(rawValue: key) ?? .http
         Store.shared.set(key: "\(self.title)_connectivityMode", value: self.connectivityMode.rawValue)
-        self.connectivityHostField?.stringValue = self.connectivityICMPHost
-        if self.connectivityMode == .http {
-            self.connectivityHostField?.stringValue = self.connectivityHTTPHost
-        }
+        let host = self.connectivityMode == .http ? self.connectivityHTTPHost : self.connectivityICMPHost
+        self.connectivityHostField?.stringValue = host
+        self.connectivityHostCallback(host.isEmpty)
     }
 }

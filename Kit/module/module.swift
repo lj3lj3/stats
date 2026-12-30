@@ -88,8 +88,15 @@ open class Module {
     public var menuBar: MenuBar
     public var window: Window? = nil
     public let portal: Portal_p?
+    public var portalVisible: Bool = false {
+        didSet {
+            if self.enabled {
+                self.updateReaderVisibility()
+            }
+        }
+    }
     
-    public var name: String { config.name }
+    public var name: String { self.config.name }
     public var combinedPosition: Int {
         get { Store.shared.int(key: "\(self.name)_position", defaultValue: 0) }
         set { Store.shared.set(key: "\(self.name)_position", value: newValue) }
@@ -153,11 +160,11 @@ open class Module {
             self.disable()
         }
         
-        NotificationCenter.default.addObserver(self, selector: #selector(listenForMouseDownInSettings), name: .clickInSettings, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(listenForModuleToggle), name: .toggleModule, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(listenForPopupToggle), name: .togglePopup, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(listenForToggleWidget), name: .toggleWidget, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(listenForWindowOpen), name: .openWindow, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.listenForMouseDownInSettings), name: .clickInSettings, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.listenForModuleToggle), name: .toggleModule, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.listenForPopupToggle), name: .togglePopup, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.listenForToggleWidget), name: .toggleWidget, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.listenForWindowOpen), name: .openWindow, object: nil)
         
         // swiftlint:disable empty_count
         if self.config.widgetsConfig.count != 0 {
@@ -296,10 +303,11 @@ open class Module {
     }
     
     private func readerHasVisibleConsumer(_ reader: Reader_p) -> Bool {
-        // Regular readers can enter sleep mode while either view is already open.
+        // Regular readers can enter sleep mode while a view is already open.
         let shared = reader.sleep || (!reader.popup && !reader.preview)
         return self.enabled && (
             (self.popupVisible && (reader.popup || shared)) ||
+            (self.portalVisible && shared) ||
             (self.settingsVisible && (reader.preview || shared))
         )
     }
@@ -357,7 +365,7 @@ open class Module {
             popup.openedBy = widget
         }
         
-        if popup.occlusionState.rawValue == 8192 || reopen {
+        if !popup.occlusionState.contains(.visible) || reopen {
             popup.contentView?.invalidateIntrinsicContentSize()
             
             let windowCenter = popup.contentView!.intrinsicContentSize.width / 2
@@ -374,9 +382,7 @@ open class Module {
                 }
             }
             
-            popup.setFrameOrigin(NSPoint(x: x, y: y))
-            popup.orderFrontRegardless()
-            popup.makeKey()
+            popup.show(at: NSPoint(x: x, y: y))
         } else {
             popup.locked = false
             popup.openedBy = nil
@@ -419,8 +425,7 @@ open class Module {
         guard let name = notification.userInfo?["module"] as? String, name == self.config.name else {
             return
         }
-        let isEmpty = self.menuBar.widgets.filter({ $0.isActive }).isEmpty
-        if !isEmpty && !self.enabled {
+        if !self.enabled && self.menuBar.widgets.contains(where: { $0.isActive }) {
             NotificationCenter.default.post(name: .toggleModule, object: nil, userInfo: ["module": self.config.name, "state": true])
         }
     }

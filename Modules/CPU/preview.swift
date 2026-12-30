@@ -61,6 +61,7 @@ internal class Preview: PreviewWrapper {
     private var circle: PieChartView? = nil
     private var bar: BarChartView? = nil
     private var loadLineChart: LineChartView? = nil
+    private var historyControl: PreviewHistoryControl? = nil
     
     private var systemField: NSTextField? = nil
     private var userField: NSTextField? = nil
@@ -87,14 +88,23 @@ internal class Preview: PreviewWrapper {
     
     public override func loadContent() {
         self.addArrangedSubview(PreferencesSection([self.totalView()]))
-        self.addArrangedSubview(PreferencesSection(title: localizedString("Usage history"), [self.historyView()]))
+        
+        self.historyControl = PreviewHistoryControl(self.module, reader: LoadReader.self) { [weak self] history in
+            self?.loadLineChart?.setHistory(history, field: "usage")
+        }
+        self.addArrangedSubview(PreferencesSection(title: localizedString("Usage history"), accessory: self.historyControl, [self.historyView()]))
+        
         self.addArrangedSubview(PreferencesSection(title: localizedString("Load per core"), [self.coresView()]))
         
         let splitView = NSStackView()
         splitView.orientation = .horizontal
         splitView.distribution = .fillEqually
-        splitView.addArrangedSubview(PreferencesSection(title: localizedString("Average load"), [self.averageView()]))
-        splitView.addArrangedSubview(PreferencesSection(title: localizedString("Frequency"), [self.frequencyView()]))
+        splitView.alignment = .top
+        let average = self.averageView()
+        let frequency = self.frequencyView()
+        splitView.addArrangedSubview(PreferencesSection(title: localizedString("Average load"), [average]))
+        splitView.addArrangedSubview(PreferencesSection(title: localizedString("Frequency"), [frequency]))
+        average.heightAnchor.constraint(equalTo: frequency.heightAnchor).isActive = true
         
         self.addArrangedSubview(splitView)
         
@@ -116,6 +126,7 @@ internal class Preview: PreviewWrapper {
         self.circle = nil
         self.bar = nil
         self.loadLineChart = nil
+        self.historyControl = nil
         self.systemField = nil
         self.userField = nil
         self.idleField = nil
@@ -291,7 +302,7 @@ internal class Preview: PreviewWrapper {
     private func averageView() -> NSView {
         let view = NSStackView()
         view.orientation = .vertical
-        view.distribution = .fillEqually
+        view.distribution = .gravityAreas
         view.spacing = 2
         
         self.average1Field = previewRow(view, title: "\(localizedString("1 minute")):", value: "")
@@ -304,7 +315,7 @@ internal class Preview: PreviewWrapper {
     private func frequencyView() -> NSView {
         let view = NSStackView()
         view.orientation = .vertical
-        view.distribution = .fillEqually
+        view.distribution = .gravityAreas
         view.spacing = 2
         
         self.coresFreqField = previewRow(view, title: "\(localizedString("All cores")):", value: "")
@@ -377,6 +388,7 @@ internal class Preview: PreviewWrapper {
             self.latestLoad = value
             self.chartHistory.append(sample)
             self.loadLineChart?.historyUpdated()
+            self.historyControl?.updateHistory()
             guard self.contentLoaded else { return }
             self.renderLoad(value)
         })

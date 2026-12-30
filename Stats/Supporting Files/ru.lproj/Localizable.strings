@@ -88,6 +88,11 @@
 "Run" = "Запустить";
 "Stop" = "Остановить";
 "Uninstall" = "Удалить";
+"Uninstalling…" = "Удаление…";
+"Could not confirm automatic fan control" = "Не удалось подтвердить автоматическое управление вентиляторами";
+"Reopen Stats to retry the fan helper update." = "Снова откройте Stats, чтобы повторить попытку обновления помощника управления вентиляторами.";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "Возможно, вентиляторы всё ещё работают в ручном режиме. Всё равно удалить помощник для вентилятора?";
+"Could not uninstall fan helper" = "Не удалось удалить помощник для вентилятора";
 "1 sec" = "1 сек";
 "2 sec" = "2 сек";
 "3 sec" = "3 сек";
@@ -98,6 +103,9 @@
 "60 sec" = "60 сек";
 "Eject" = "Извлечь"; // qwen3.8:27b
 "Enable" = "Включить"; // qwen3.8:27b
+"History" = "История"; // gpt-6
+"Search" = "Поиск"; // gpt-6
+"No results" = "Ничего не найдено"; // gpt-6
 
 // Setup
 "Stats Setup" = "Настройки Stats";
@@ -178,6 +186,7 @@
 "Choose file" = "Выбрать файл";
 "Stress tests" = "Стресс-тесты";
 "Keep the menubar items position" = "Сохранять расположение элементов строки меню"; // qwen3.8:27b
+"Keep notifications after recovery" = "Сохранять уведомления после возврата значений в норму";
 
 // Dashboard
 "Serial number" = "Серийный номер";
@@ -248,6 +257,7 @@
 // Module Kit
 "Open module settings" = "Открыть настройки модуля";
 "Update interval" = "Интервал обновления";
+"Live" = "Сейчас";
 "Usage history" = "История использования";
 "Details" = "Подробности";
 "Top processes" = "Топ процессы";
@@ -277,8 +287,6 @@
 
 // CPU
 "CPU usage" = "Использование процессора";
-"CPU temperature" = "Температура процессора";
-"CPU frequency" = "Частота процессора";
 "System" = "Система";
 "User" = "Пользователь";
 "Idle" = "Свободно";
@@ -320,21 +328,14 @@
 "GPU utilization" = "Использование графического процессора";
 "Model" = "Модель";
 "Status" = "Статус";
-"Utilization" = "Использование";
-"Renderer utilization" = "Использование рендерера";
-"Tiler utilization" = "Использование тайлера";
 "GPU usage threshold" = "Порог использования графического процессора";
 "GPU usage is" = "Использование графического процессора %0";
 "ANE utilization" = "Использование ANE"; // qwen3.8:27b
-"ANE utilization history" = "История загрузки ANE"; // qwen3.8:27b
-"FPS history" = "История FPS"; // qwen3.8:27b
-"GPU utilization history" = "История загрузки GPU"; // qwen3.8:27b
 "Memory usage history" = "История использования памяти";
 
 // RAM
 "Memory usage" = "Нагрузка на память";
 "Memory pressure" = "Уровень нагрузки";
-"Total" = "Всего";
 "Used" = "Используется";
 "App" = "Программы";
 "Wired" = "Зарезервированная";
@@ -428,6 +429,8 @@
 "Public IP" = "Публичный IP";
 "Local IP" = "Локальный IP";
 "Interface" = "Интерфейс";
+"Up" = "Включён";
+"Down" = "Выключен";
 "Physical address" = "Физический адрес";
 "Refresh" = "Обновить";
 "Network interface" = "Сетевой интерфейс";
@@ -439,11 +442,14 @@
 "Reset data usage" = "Сбросить использование данных";
 "VPN mode" = "Режим VPN";
 "Standard" = "Стандарт";
+"Wi-Fi standard" = "Стандарт Wi-Fi";
 "Security" = "Шифрование";
 "Channel" = "Канал";
 "Autodetection" = "Автоопределение";
 "Widget activation threshold" = "Порог активации виджета";
 "Internet connection" = "Интернет-соединение";
+"Online" = "В сети";
+"Offline" = "Не в сети";
 "Connectivity host" = "Хост подключения";
 "Leave empty to disable the check" = "Оставьте пустым, чтобы отключить проверку";
 "Connectivity history" = "История подключения";
@@ -453,6 +459,7 @@
 "Every 24 hours" = "Каждые 24 часа";
 "Last reset" = "Последний сброс %0 назад";
 "Latency" = "Задержка";
+"Jitter" = "Джиттер";
 "Address" = "Адрес";
 "WiFi network" = "Сеть Wi-Fi";
 "Local IP changed" = "Локальный IP-адрес был изменён";
@@ -466,6 +473,7 @@
 "Noise" = "Шум"; // qwen3.8:27b
 "Signal" = "Сигнал"; // qwen3.8:27b
 "Speed" = "Скорость"; // qwen3.8:27b
+"Link speed" = "Скорость соединения";
 "Network interface changed" = "Сетевой интерфейс изменён"; // qwen3.8:27b
 "WiFi network changed" = "Сеть Wi-Fi изменена"; // qwen3.8:27b
 "This will be visible in the text widget" = "Это будет видно в текстовом виджете"; // qwen3.8:27b
@@ -512,6 +520,7 @@
 "Bluetooth threshold" = "Порог Bluetooth"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "Часы";
 "Time zone" = "Часовой пояс";
 "Local" = "Локальный";
 "Calendar" = "Календарь";

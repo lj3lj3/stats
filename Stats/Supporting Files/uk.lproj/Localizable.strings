@@ -88,6 +88,11 @@
 "Run" = "Запустити";
 "Stop" = "Зупинити";
 "Uninstall" = "Видалити";
+"Uninstalling…" = "Триває видалення…";
+"Could not confirm automatic fan control" = "Не вдалося підтвердити автоматичне керування вентиляторами";
+"Reopen Stats to retry the fan helper update." = "Знову відкрийте Stats, щоб повторити спробу оновлення помічника керування вентиляторами.";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "Можливо, вентилятори досі працюють у ручному режимі. Усе одно видалити помічник для вентилятора?";
+"Could not uninstall fan helper" = "Не вдалося видалити помічник для вентилятора";
 "1 sec" = "1 сек";
 "2 sec" = "2 сек";
 "3 sec" = "3 сек";
@@ -98,6 +103,9 @@
 "60 sec" = "60 сек";
 "Eject" = "Витягнути"; // qwen3.8:27b
 "Enable" = "Увімкнути"; // qwen3.8:27b
+"History" = "Історія"; // gpt-6
+"Search" = "Пошук"; // gpt-6
+"No results" = "Нічого не знайдено"; // gpt-6
 
 // Setup
 "Stats Setup" = "Налаштування";
@@ -178,6 +186,7 @@
 "Choose file" = "Виберіть файл";
 "Stress tests" = "Стрес-тести";
 "Keep the menubar items position" = "Зберігати розташування елементів панелі меню"; // qwen3.8:27b
+"Keep notifications after recovery" = "Зберігати сповіщення після повернення значень до норми";
 
 // Dashboard
 "Serial number" = "Серійний номер";
@@ -248,6 +257,7 @@
 // Module Kit
 "Open module settings" = "Відкрити налаштування модуля";
 "Update interval" = "Інтервал оновлень";
+"Live" = "Наживо";
 "Usage history" = "Історія використання";
 "Details" = "Деталі";
 "Top processes" = "Топ процесів";
@@ -277,8 +287,6 @@
 
 // CPU
 "CPU usage" = "Використання процесора";
-"CPU temperature" = "Температура процесора";
-"CPU frequency" = "Частота процесора";
 "System" = "Система";
 "User" = "Користувач";
 "Idle" = "Вільно";
@@ -320,21 +328,14 @@
 "GPU utilization" = "Навантаженість графічного процесора";
 "Model" = "Модель";
 "Status" = "Статус";
-"Utilization" = "Використання";
-"Renderer utilization" = "Використання рендерера";
-"Tiler utilization" = "Використання тайлера";
 "GPU usage threshold" = "Поріг використання графічного процесора";
 "GPU usage is" = "Використання графічного процесора %0";
 "ANE utilization" = "Використання ANE"; // qwen3.8:27b
-"ANE utilization history" = "Історія використання ANE"; // qwen3.8:27b
-"FPS history" = "Історія FPS"; // qwen3.8:27b
-"GPU utilization history" = "Історія використання GPU"; // qwen3.8:27b
 "Memory usage history" = "Історія використання пам’яті";
 
 // RAM
 "Memory usage" = "Навантаженість пам’яті";
 "Memory pressure" = "Рівень навантаження";
-"Total" = "Загально";
 "Used" = "Використовується";
 "App" = "Програми";
 "Wired" = "Постійна";
@@ -428,6 +429,8 @@
 "Public IP" = "Публічний IP";
 "Local IP" = "Локальний IP";
 "Interface" = "Інтерфейс";
+"Up" = "Увімкнено";
+"Down" = "Вимкнено";
 "Physical address" = "Фізичний адрес";
 "Refresh" = "Оновити";
 "Network interface" = "Мережевий інтерфейс";
@@ -439,11 +442,14 @@
 "Reset data usage" = "Скинути використання даних";
 "VPN mode" = "Режим VPN";
 "Standard" = "Стандарт";
+"Wi-Fi standard" = "Стандарт Wi-Fi";
 "Security" = "Шифрування";
 "Channel" = "Канал";
 "Autodetection" = "Автовизначення";
 "Widget activation threshold" = "Поріг активації віджета";
 "Internet connection" = "Підключення до інтернету";
+"Online" = "У мережі";
+"Offline" = "Поза мережею";
 "Connectivity host" = "Хост підключення";
 "Leave empty to disable the check" = "Залиште пустим, щоб вимкнути перевірку";
 "Connectivity history" = "Історія підключення";
@@ -453,6 +459,7 @@
 "Every 24 hours" = "Кожні 24 години";
 "Last reset" = "Останнє скидання %0 тому";
 "Latency" = "Затримка";
+"Jitter" = "Коливання затримки";
 "Address" = "Адреса";
 "WiFi network" = "Мережа WiFi";
 "Local IP changed" = "Локальна IP-адреса була змінена";
@@ -466,6 +473,7 @@
 "Noise" = "Шум"; // qwen3.8:27b
 "Signal" = "Сигнал"; // qwen3.8:27b
 "Speed" = "Швидкість"; // qwen3.8:27b
+"Link speed" = "Швидкість з’єднання";
 "Network interface changed" = "Мережевий інтерфейс змінено"; // qwen3.8:27b
 "WiFi network changed" = "Мережа Wi-Fi змінилася"; // qwen3.8:27b
 "This will be visible in the text widget" = "Це буде видно у текстовому віджеті"; // qwen3.8:27b
@@ -512,6 +520,7 @@
 "Bluetooth threshold" = "Поріг Bluetooth"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "Годинники";
 "Time zone" = "Часовий пояс";
 "Local" = "Місцевий";
 "Calendar" = "Календар";

@@ -88,7 +88,7 @@ public struct drive: Codable {
     }
 }
 
-public class Disks: Codable, RemoteType {
+public class Disks: Codable, RemoteType, HistoryValues {
     private var queue: DispatchQueue = DispatchQueue(label: "eu.exelban.Stats.Disk.SynchronizedArray")
     private var _array: [drive] = []
     public var array: [drive] {
@@ -107,13 +107,24 @@ public class Disks: Codable, RemoteType {
     
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(array, forKey: .array)
+        try container.encode(self.array, forKey: .array)
     }
     
-    init() {}
+    init(_ array: [drive] = []) {
+        self._array = array
+    }
     
     public var count: Int {
         self.queue.sync { self._array.count }
+    }
+    
+    public var historyValues: [String: Double] {
+        var values: [String: Double] = [:]
+        for disk in self.array {
+            values["\(disk.uuid).read"] = Double(disk.activity.read)
+            values["\(disk.uuid).write"] = Double(disk.activity.write)
+        }
+        return values
     }
     
     public func first(where predicate: (drive) -> Bool) -> drive? {
@@ -216,7 +227,9 @@ public class Disk: Module {
     private var processReader: ProcessReader?
     private var smartReader: SMARTReader?
     
-    private var selectedDisk: String = ""
+    private var selectedDisk: String {
+        Store.shared.string(key: "\(ModuleType.disk.stringValue)_disk", defaultValue: "")
+    }
     
     private var textValue: String {
         Store.shared.string(key: "\(self.name)_textWidgetValue", defaultValue: "$capacity.free/$capacity.total")
@@ -246,7 +259,7 @@ public class Disk: Module {
                 self?.capacityCallback(value)
             }
         }
-        self.activityReader = ActivityReader(.disk) { [weak self] value in
+        self.activityReader = ActivityReader(.disk, history: true) { [weak self] value in
             if let value {
                 self?.activityCallback(value)
             }
@@ -263,15 +276,16 @@ public class Disk: Module {
             }
         }
         
-        self.selectedDisk = Store.shared.string(key: "\(ModuleType.disk.stringValue)_disk", defaultValue: self.selectedDisk)
-        
-        self.settingsView.selectedDiskHandler = { [weak self] value in
-            self?.selectedDisk = value
-            self?.capacityReader?.read()
+        self.settingsView.selectedDiskHandler = { [weak self] in
+            DispatchQueue.global(qos: .background).async {
+                self?.capacityReader?.read()
+            }
         }
         self.settingsView.callback = { [weak self] in
-            self?.capacityReader?.read()
-            self?.smartReader?.read()
+            DispatchQueue.global(qos: .background).async {
+                self?.capacityReader?.read()
+                self?.smartReader?.read()
+            }
         }
         self.settingsView.setInterval = { [weak self] value in
             self?.capacityReader?.setInterval(value)
@@ -293,13 +307,15 @@ public class Disk: Module {
     private func capacityCallback(_ value: Disks) {
         guard self.enabled else { return }
         
+        let selectedDisk = self.selectedDisk
+        let mainDisk = value.first(where: { $0.mediaName == selectedDisk }) ?? value.first(where: { $0.root })
         DispatchQueue.main.async(execute: {
-            self.popupView.capacityCallback(value)
+            self.popupView.capacityCallback(value, mainDiskID: mainDisk?.uuid)
             self.previewView.capacityCallback(value)
         })
         self.settingsView.setList(value)
         
-        guard let d = value.first(where: { $0.mediaName == self.selectedDisk }) ?? value.first(where: { $0.root }) else {
+        guard let d = mainDisk else {
             self.summaryCallback(nil)
             return
         }
@@ -370,7 +386,8 @@ public class Disk: Module {
             self.previewView.activityCallback(value)
         })
         
-        guard let d = value.first(where: { $0.mediaName == self.selectedDisk }) ?? value.first(where: { $0.root }) else {
+        let selectedDisk = self.selectedDisk
+        guard let d = value.first(where: { $0.mediaName == selectedDisk }) ?? value.first(where: { $0.root }) else {
             return
         }
         
@@ -378,7 +395,7 @@ public class Disk: Module {
         
         self.menuBar.widgets.filter{ $0.isActive }.forEach { (w: SWidget) in
             switch w.item {
-            case let widget as SpeedWidget: 
+            case let widget as SpeedWidget:
                 widget.setValue(input: d.activity.read, output: d.activity.write)
             case let widget as NetworkChart:
                 widget.setValue(upload: Double(d.activity.write), download: Double(d.activity.read))

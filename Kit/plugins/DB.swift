@@ -80,6 +80,7 @@ public class DB {
     private var lldb: LLDB? = nil
     private let queue = DispatchQueue(label: "eu.exelban.db")
     private let ttl: Int = 60*60
+    private var compactionTimer: DispatchSourceTimer?
     
     private let historyQueue = DispatchQueue(label: "eu.exelban.db.history")
     private let historyRetention: TimeInterval = 24*60*60
@@ -110,6 +111,7 @@ public class DB {
             if let lldb = LLDB(path.appendingPathComponent("lldb").path) {
                 self.lldb = lldb
                 self.startHistoryTimer()
+                self.startCompactionTimer()
                 return
             }
         }
@@ -119,6 +121,7 @@ public class DB {
     
     deinit {
         self.historyTimer?.cancel()
+        self.compactionTimer?.cancel()
         self.lldb?.close()
     }
     
@@ -221,7 +224,7 @@ public class DB {
             }
         } else if let object = object as? [String: Any] {
             for (key, value) in object {
-                self.historyValues(value, path: "\(path)/field:\(self.historyPath(key))", values: &values)
+                self.historyValues(value, path: "\(path)/field:\(DB.historyPath(key))", values: &values)
             }
         } else if let array = object as? [Any] {
             let identifiers = array.map{ ($0 as? [String: Any]).flatMap{ self.historyIdentity($0) } }
@@ -232,7 +235,7 @@ public class DB {
                 if value is [String: Any] {
                     // Ambiguous objects remain in the snapshot without combining unrelated measurements.
                     guard let identifier = identifiers[index], counts[identifier] == 1 else { continue }
-                    self.historyValues(value, path: "\(path)/item:\(self.historyPath(identifier))", values: &values)
+                    self.historyValues(value, path: "\(path)/item:\(DB.historyPath(identifier))", values: &values)
                 } else {
                     self.historyValues(value, path: "\(path)/index:\(index)", values: &values)
                 }
@@ -240,7 +243,7 @@ public class DB {
         }
     }
     
-    private func historyPath(_ value: String) -> String {
+    internal static func historyPath(_ value: String) -> String {
         // Segment types distinguish fields, array indices and device identities.
         value.replacingOccurrences(of: "~", with: "~0").replacingOccurrences(of: "/", with: "~1")
     }
@@ -315,6 +318,25 @@ public class DB {
         self.historyQueue.async { [weak self] in
             self?.cleanupHistory()
         }
+    }
+    
+    private func startCompactionTimer() {
+        let key = "maintenance@lastCompactionCheck"
+        let interval: TimeInterval = 7*24*60*60
+        let lastCheck = TimeInterval(self.lldb?.findOne(key) ?? "") ?? 0
+        let elapsed = Date().timeIntervalSince1970 - lastCheck
+        let delay = elapsed >= 0 && elapsed < interval ? interval - elapsed : 0
+        
+        let queue = DispatchQueue(label: "eu.exelban.db.compaction", qos: .utility)
+        let timer = DispatchSource.makeTimerSource(queue: queue)
+        timer.schedule(wallDeadline: .now() + delay, repeating: interval, leeway: .seconds(60))
+        timer.setEventHandler { [weak self] in
+            guard let self, let lldb = self.lldb else { return }
+            lldb.compactIfNeeded()
+            lldb.insert(key, value: String(Date().currentTimeSeconds()))
+        }
+        timer.resume()
+        self.compactionTimer = timer
     }
     
     private func clean(_ key: String) {

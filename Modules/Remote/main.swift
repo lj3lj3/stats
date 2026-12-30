@@ -40,11 +40,32 @@ public struct RemoteMachine: Codable {
         if let name = os.name, let version = os.version { return "\(name) \(version)" }
         return os.name ?? ""
     }
+    
+    internal func rootDiskID(in modules: RemoteModules?) -> String? {
+        let platform = self.details?.system?.platform?.lowercased()
+        let windows = platform == "windows" || platform == nil
+        let hardware = self.details?.hardware?.disk
+        let startupID = platform == "macos" && hardware?.count == 1 ? hardware?.first?.id : nil
+        return modules?.rootDiskID(windows: windows)
+            ?? self.modules?.rootDiskID(windows: windows)
+            ?? hardware?.first(where: { $0.name == "/" })?.id
+            ?? startupID
+    }
+    
+    internal func diskUsage(in modules: RemoteModules?) -> Double? {
+        guard let disks = modules?.disk ?? self.modules?.disk else { return nil }
+        if let id = self.rootDiskID(in: modules), let usage = disks[id]?.usage {
+            return usage
+        }
+        return disks.keys.sorted().lazy.compactMap { disks[$0]?.usage }.first
+    }
 }
 
 public struct RemoteModules: Codable {
     public let cpu: [String: RemoteCPUModule]?
+    public let gpu: [String: RemoteGPUModule]?
     public let ram: RemoteRAMModule?
+    public let disk: [String: RemoteDiskModule]?
     
     public var cpuUsage: Double? {
         guard let cpu = self.cpu else { return nil }
@@ -57,10 +78,28 @@ public struct RemoteModules: Codable {
         guard let ram = self.ram, ram.total > 0 else { return nil }
         return ram.used / ram.total
     }
+    
+    public var gpuUsage: Double? {
+        self.gpu?.values.compactMap { $0.utilization }.filter { (0...1).contains($0) }.max()
+    }
+    
+    fileprivate func rootDiskID(windows: Bool) -> String? {
+        guard let disks = self.disk else { return nil }
+        func isRoot(_ path: String) -> Bool {
+            path == "/" || path == "/dev/root" || (windows && ["c:", "c:\\", "c:/"].contains(path.lowercased()))
+        }
+        if let id = disks.keys.first(where: isRoot) { return id }
+        let mounted = disks.filter { $0.value.mountPaths?.contains(where: isRoot) == true }
+        return mounted.count == 1 ? mounted.first?.key : nil
+    }
 }
 
 public struct RemoteCPUModule: Codable {
     public let usage: Double?
+}
+
+public struct RemoteGPUModule: Codable {
+    public let utilization: Double?
 }
 
 public struct RemoteRAMModule: Codable {
@@ -68,10 +107,28 @@ public struct RemoteRAMModule: Codable {
     public let used: Double
 }
 
-public struct RemoteUpdate: Codable {
-    public let online: Bool?
-    public let modules: RemoteModules?
-    public let lastSeenTS: String?
+public struct RemoteDiskModule: Codable {
+    public let mountPaths: [String]?
+    public let total: Double?
+    public let used: Double?
+    public let free: Double?
+    
+    fileprivate var usage: Double? {
+        guard let total = self.total, total > 0, let used = self.used ?? self.free.map({ total - $0 }),
+              (0...total).contains(used) else { return nil }
+        return used / total
+    }
+}
+
+internal struct RemotePreview: Decodable {
+    var cpu: String?
+    var ram: String?
+}
+
+internal struct RemoteMachineUpdate: Decodable {
+    let machineID: String
+    let preview: RemotePreview?
+    let modules: RemoteModules?
 }
 
 public struct RemoteGroup: Codable {
@@ -83,6 +140,16 @@ public struct RemoteGroup: Codable {
 
 public struct RemoteMachineDetails: Codable {
     public let system: RemoteMachineSystem?
+    fileprivate let hardware: Hardware?
+    
+    fileprivate struct Hardware: Codable {
+        let disk: [Disk]?
+    }
+    
+    fileprivate struct Disk: Codable {
+        let id: String?
+        let name: String?
+    }
 }
 
 public struct RemoteMachineSystem: Codable {
@@ -96,24 +163,11 @@ public struct RemoteMachineOS: Codable {
     public let version: String?
 }
 
-public struct RemoteAccountOrder: Codable {
-    public let machines: [String]
-    public let hosts: [String]
-}
-
 public struct RemoteSnapshot: Codable {
-    public let machines: [RemoteMachine]
-    public let hosts: [RemoteHost]
-    public let groups: [RemoteGroup]
-    public let order: RemoteAccountOrder
-}
-
-private struct RemoteAccountResponse: Decodable {
-    let settings: Settings?
-    struct Settings: Decodable {
-        let order: [String]?
-        let hostsOrder: [String]?
-    }
+    public var machines: [RemoteMachine]
+    public var hosts: [RemoteHost]
+    public var groups: [RemoteGroup]
+    internal var isEmpty: Bool { self.machines.isEmpty && self.hosts.isEmpty }
 }
 
 public struct RemoteHost: Codable {
@@ -122,6 +176,14 @@ public struct RemoteHost: Codable {
     public let name: String?
     public let url: String
     public let group: String?
+    private let groupID: String?
+    public var displayGroupID: String? { self.groupID ?? self.group }
+    public let checkedAt: String?
+    private struct Probe: Codable {
+        let timestamp: String?
+    }
+    private let lastProbe: Probe?
+    internal var checkTimestamp: String? { self.checkedAt ?? self.lastProbe?.timestamp }
     public let lastStatus: String?
     public let lastLatencyMs: Int64?
     public let history: [RemoteHostBucket]?
@@ -192,8 +254,11 @@ public class Remote: Module {
         }
         
         self.settingsView.toggleCallback = { [weak self] in
-            self?.dataReader?.read()
+            guard let self else { return }
+            self.callback(self.dataReader?.value)
         }
+        self.popupView.loadCallback = { [weak self] refreshMachines in self?.dataReader?.loadDetails(refreshGroups: true, refreshMachines: refreshMachines) }
+        self.settingsView.loadCallback = { [weak self] in self?.dataReader?.loadDetails(refreshGroups: true) }
         
         NotificationCenter.default.addObserver(self, selector: #selector(self.handleRemoteState), name: .remoteState, object: nil)
         
@@ -212,17 +277,19 @@ public class Remote: Module {
             if auth {
                 self.dataReader?.read()
             } else {
-                self.dataReader?.cancelPendingRead()
+                self.dataReader?.signOut()
+                self.callback(RemoteSnapshot(machines: [], hosts: [], groups: []))
             }
         }
     }
     
     private func callback(_ snapshot: RemoteSnapshot?) {
-        guard let snapshot, self.enabled else { return }
-        
-        DispatchQueue.main.async(execute: {
+        guard let snapshot, self.dataReader != nil else { return }
+        self.settingsView.update(snapshot)
+        guard self.enabled else { return }
+        if self.dataReader?.detailsLoaded == true || snapshot.isEmpty {
             self.popupView.callback(snapshot)
-        })
+        }
         
         self.menuBar.widgets.filter{ $0.isActive }.forEach { (w: SWidget) in
             switch w.item {
@@ -235,11 +302,11 @@ public class Remote: Module {
     
     private func aggregateColor(_ snapshot: RemoteSnapshot) -> NSColor {
         var up = 0, down = 0, total = 0
-        for m in snapshot.machines.filter({ $0.state }) where m.state {
+        for m in snapshot.machines where m.state {
             total += 1
             m.online ? (up += 1) : (down += 1)
         }
-        for h in snapshot.hosts.filter({ $0.state }) where h.state {
+        for h in snapshot.hosts where h.state {
             total += 1
             switch h.lastStatus?.lowercased() {
             case "up": up += 1
@@ -256,7 +323,7 @@ public class Remote: Module {
 
 extension SystemStats {
     internal func fetchMachines() async throws -> [RemoteMachine] {
-        try await self.fetchListAsync(path: "/v1/machine")
+        try await self.fetchListAsync(path: "/v1/machine?view=remote")
     }
     internal func fetchHosts(historyWindow: String = "") async throws -> [RemoteHost] {
         let path = historyWindow.isEmpty ? "/v1/host" : "/v1/host?history=\(historyWindow)"
@@ -265,12 +332,6 @@ extension SystemStats {
     internal func fetchGroups() async throws -> [RemoteGroup] {
         try await self.fetchListAsync(path: "/v1/group")
     }
-    internal func fetchAccountOrder() async throws -> RemoteAccountOrder {
-        let data = try await self.fetchData(path: "/v1/account")
-        let account = try JSONDecoder().decode(RemoteAccountResponse.self, from: data)
-        return RemoteAccountOrder(machines: account.settings?.order ?? [], hosts: account.settings?.hostsOrder ?? [])
-    }
-    
     private func fetchListAsync<T: Decodable>(path: String) async throws -> [T] {
         try JSONDecoder().decode([T].self, from: await self.fetchData(path: path))
     }
@@ -283,53 +344,12 @@ extension SystemStats {
         }
         return data
     }
-    
-    internal func fetchMachines(completion: @escaping ([RemoteMachine]) -> Void) {
-        Task {
-            let list = (try? await self.fetchMachines()) ?? []
-            await MainActor.run { completion(list) }
-        }
-    }
-    
-    internal func fetchHosts(historyWindow: String? = nil, completion: @escaping ([RemoteHost]) -> Void) {
-        Task {
-            let list = (try? await self.fetchHosts(historyWindow: historyWindow ?? "")) ?? []
-            await MainActor.run { completion(list) }
-        }
-    }
-    
-    internal func fetchGroups(completion: @escaping ([RemoteGroup]) -> Void) {
-        Task {
-            let list = (try? await self.fetchGroups()) ?? []
-            await MainActor.run { completion(list) }
-        }
-    }
-    
-    internal func fetchAccountOrder(completion: @escaping (RemoteAccountOrder) -> Void) {
-        Task {
-            let order = (try? await self.fetchAccountOrder()) ?? RemoteAccountOrder(machines: [], hosts: [])
-            await MainActor.run { completion(order) }
-        }
-    }
 }
 
-extension RemoteMachine {
-    public func applying(_ update: RemoteUpdate) -> RemoteMachine {
-        RemoteMachine(
-            id: self.id,
-            name: self.name,
-            online: update.online ?? self.online,
-            groupID: self.groupID,
-            lastSeenTS: update.lastSeenTS ?? self.lastSeenTS,
-            details: self.details,
-            modules: update.modules ?? self.modules
-        )
-    }
-}
-
-public final class RemoteMachineStream: NSObject, URLSessionDataDelegate {
-    private let machineID: String
-    private let onUpdate: (RemoteUpdate) -> Void
+public class RemoteEventStream: NSObject, URLSessionDataDelegate {
+    private let path: String
+    private let onEvent: (String, Data) throws -> Void
+    private let onRejection: ((Int) -> Void)?
     
     private var session: URLSession?
     private var task: URLSessionDataTask?
@@ -339,13 +359,15 @@ public final class RemoteMachineStream: NSObject, URLSessionDataDelegate {
     private var retriedAuthorization = false
     private var buffer = Data()
     private var stopped = false
+    private var hasConnected = false
     private var reconnectAttempts = 0
     
     private let delegateQueue = OperationQueue.main
     
-    public init(machineID: String, onUpdate: @escaping (RemoteUpdate) -> Void) {
-        self.machineID = machineID
-        self.onUpdate = onUpdate
+    internal init(path: String, onRejection: ((Int) -> Void)? = nil, onEvent: @escaping (String, Data) throws -> Void) {
+        self.path = path
+        self.onRejection = onRejection
+        self.onEvent = onEvent
         super.init()
     }
     
@@ -369,7 +391,7 @@ public final class RemoteMachineStream: NSObject, URLSessionDataDelegate {
     }
     
     private func openConnection() {
-        guard !self.stopped, let url = URL(string: "\(SystemStats.host)/v1/machine/\(self.machineID)/sse") else { return }
+        guard !self.stopped, let url = URL(string: "\(SystemStats.host)\(self.path)") else { return }
         self.connectionGeneration &+= 1
         let generation = self.connectionGeneration
         self.authorizationTask?.cancel()
@@ -397,7 +419,7 @@ public final class RemoteMachineStream: NSObject, URLSessionDataDelegate {
             session = existing
         } else {
             let config = URLSessionConfiguration.default
-            config.timeoutIntervalForRequest = .infinity
+            config.timeoutIntervalForRequest = 65
             config.timeoutIntervalForResource = .infinity
             session = URLSession(configuration: config, delegate: self, delegateQueue: self.delegateQueue)
             self.session = session
@@ -419,25 +441,28 @@ public final class RemoteMachineStream: NSObject, URLSessionDataDelegate {
             completionHandler(.cancel)
             return
         }
-        if http.statusCode == 401 {
-            completionHandler(.cancel)
-            self.task = nil
-            guard !self.retriedAuthorization else {
-                self.stop()
-                return
-            }
-            self.retriedAuthorization = true
-            self.rejectedToken = String((dataTask.originalRequest?.value(forHTTPHeaderField: "Authorization") ?? "").dropFirst(7))
-            self.openConnection()
-            return
-        }
         guard http.statusCode == 200 else {
             completionHandler(.cancel)
-            if [403, 404, 410].contains(http.statusCode) { self.stop() }
+            self.task = nil
+            if http.statusCode == 401 && !self.retriedAuthorization {
+                self.retriedAuthorization = true
+                self.rejectedToken = String((dataTask.originalRequest?.value(forHTTPHeaderField: "Authorization") ?? "").dropFirst(7))
+                self.openConnection()
+                return
+            }
+            if http.statusCode == 404 && !self.hasConnected {
+                self.stop()
+                self.onRejection?(http.statusCode)
+                return
+            }
+            if [401, 403, 410].contains(http.statusCode) {
+                self.onRejection?(http.statusCode)
+            }
+            self.scheduleReconnect()
             return
         }
+        self.hasConnected = true
         self.retriedAuthorization = false
-        self.reconnectAttempts = 0
         completionHandler(.allow)
     }
     
@@ -448,7 +473,13 @@ public final class RemoteMachineStream: NSObject, URLSessionDataDelegate {
         while let range = self.buffer.range(of: separator) {
             let frame = self.buffer.subdata(in: 0..<range.lowerBound)
             self.buffer.removeSubrange(0..<range.upperBound)
-            self.parseFrame(frame)
+            do {
+                try self.parseFrame(frame)
+            } catch {
+                self.buffer.removeAll()
+                dataTask.cancel()
+                return
+            }
         }
     }
     
@@ -468,18 +499,55 @@ public final class RemoteMachineStream: NSObject, URLSessionDataDelegate {
         }
     }
     
-    private func parseFrame(_ frame: Data) {
+    private func parseFrame(_ frame: Data) throws {
         guard let text = String(data: frame, encoding: .utf8) else { return }
+        var event = "message"
+        var data: [String] = []
         for line in text.components(separatedBy: "\n") {
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            guard trimmed.hasPrefix("data:") else { continue }
-            let jsonText = String(trimmed.dropFirst(5)).trimmingCharacters(in: .whitespaces)
-            guard !jsonText.isEmpty,
-                  let jsonData = jsonText.data(using: .utf8),
-                  let update = try? JSONDecoder().decode(RemoteUpdate.self, from: jsonData) else { continue }
-            self.reconnectAttempts = 0
-            let cb = self.onUpdate
-            DispatchQueue.main.async { cb(update) }
+            if line.hasPrefix("event:") {
+                event = line.dropFirst(6).trimmingCharacters(in: .whitespaces)
+            } else if line.hasPrefix("data:") {
+                data.append(String(line.dropFirst(5)))
+            }
+        }
+        guard !data.isEmpty else { return }
+        try self.onEvent(event, Data(data.joined(separator: "\n").utf8))
+        self.reconnectAttempts = 0
+    }
+}
+
+internal final class RemoteMachineStream: RemoteEventStream {
+    private enum FrameKey: String, CodingKey {
+        case snapshot
+    }
+    
+    private enum Frame: Decodable {
+        case snapshot([RemoteMachineUpdate])
+        case update(RemoteMachineUpdate)
+        
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: FrameKey.self)
+            if let updates = try container.decodeIfPresent([RemoteMachineUpdate].self, forKey: .snapshot) {
+                self = .snapshot(updates)
+            } else {
+                self = .update(try RemoteMachineUpdate(from: decoder))
+            }
+        }
+    }
+    
+    internal static let maxMachines = 100
+    
+    internal init(machineIDs: [String], onUpdate: @escaping (RemoteMachineUpdate, Bool) -> Void) {
+        let path = "/v1/machine/sse?machineIDs=" + machineIDs.joined(separator: ",") + "&view=fleet"
+        super.init(path: path) { _, data in
+            switch try JSONDecoder().decode(Frame.self, from: data) {
+            case .snapshot(let snapshot):
+                for update in snapshot {
+                    onUpdate(update, true)
+                }
+            case .update(let update):
+                if update.preview != nil || update.modules != nil { onUpdate(update, false) }
+            }
         }
     }
 }
